@@ -25,6 +25,21 @@ the server with an access violation instead of raising. `MIMALLOC_DISALLOW_ARENA
 launcher turns that into a "not enough memory" error that the API reports as `out_of_memory`
 (about +0.3 s per 512² decode). The page file was also raised to 128,000 MB.
 
+**The VAE runs on the GPU** (2026-12-31). The launcher had passed `--cpu-vae` since the first commit
+with no recorded reason. On the CPU the VAE took most of each job; on the GPU, with the same seeds:
+
+| Job | CPU VAE | GPU VAE |
+| --- | --- | --- |
+| Qwen text-to-image 1024² | 31 s | 6.5 s |
+| Qwen edit 1024² | 41 s | 9 s |
+| Qwen edit 1344² | 74 s | 16 s |
+| Anima 896×1152 | 9 s | 2 s |
+| JANKU 1024×1536 | 19 s | 6 s |
+
+The pictures match by eye. No job ran out of VRAM or fell back to tiled decoding, including Qwen
+at 2048², JANKU at 1536² and in a batch of 4, Moody Desire and MOSS at 1536², and Qwen, JANKU and
+Moody Desire with another process holding 4 GiB. If a decode ever does run out, ComfyUI retries it in tiles.
+
 **The GPU is pinned by UUID.** CUDA's device order differs from `nvidia-smi`'s on this machine, so
 the launcher exposes only the RTX 4090's UUID and refuses device-override arguments.
 

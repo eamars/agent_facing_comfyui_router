@@ -324,7 +324,7 @@
       },
       "resource_limits": {
         "max_total_pixels": 2359296,
-        "basis": "RTX 4090 pixel budget with CPU VAE and RAM offload; runtime fit must be measured."
+        "basis": "RTX 4090 pixel budget with GPU VAE and RAM offload; runtime fit must be measured."
       },
       "control_ports": {
         "inpaint": false,
@@ -363,7 +363,7 @@
       "validation": {
         "status": "verified-by-runtime-probe",
         "date": "2026-11-20",
-        "scope": "Turbo BF16 on RTX 4090 through the named API: 1024x1024 text-to-image about 38 s (3 s of it sampling); pose fidelity PCK@0.1 0.96 with pose against 0.44 without (scripts/verify_pose_fidelity.py --set qwen), unchanged from the GGUF route."
+        "scope": "Turbo BF16 on RTX 4090 through the named API: 1024x1024 text-to-image about 6.5 s; pose fidelity PCK@0.1 0.96 with pose against 0.44 without (scripts/verify_pose_fidelity.py --set qwen), unchanged from the GGUF route."
       },
       "selection": {
         "best_for": [
@@ -522,7 +522,7 @@
       },
       "resource_limits": {
         "max_total_pixels": 2359296,
-        "basis": "RTX 4090 pixel budget with CPU VAE and RAM offload; runtime fit must be measured."
+        "basis": "RTX 4090 pixel budget with GPU VAE and RAM offload; runtime fit must be measured."
       },
       "control_ports": {
         "inpaint": false,

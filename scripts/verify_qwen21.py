@@ -32,7 +32,7 @@ def main():
     def resources():
         snapshot = http("/project/resources")
         assert "RTX 4090" in snapshot["device_name"], snapshot
-        assert snapshot["cpu_vae"], snapshot
+        assert not snapshot["cpu_vae"], snapshot
         report["resources"].append(snapshot)
         return snapshot
 

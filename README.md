@@ -19,7 +19,7 @@
 - **队列与热切换**：串行处理生成任务，同一工作流复用模型缓存，切换工作流时自动释放并加载所需模型。
 - **Agent 接入**：提供能力发现、参数说明、图片上传、任务状态和结果下载接口，也保留原生 ComfyUI 接口。
 
-当前部署面向 Windows、Python 3.12 和 RTX 4090。启动器锁定本机指定的 4090，支持 RAM offload 和 CPU VAE；模型权重与生成过程均在本机运行。
+当前部署面向 Windows、Python 3.12 和 RTX 4090。启动器锁定本机指定的 4090，支持 RAM offload，VAE 在 GPU 上运行；模型权重与生成过程均在本机运行。
 
 ## 支持的模型
 
@@ -118,9 +118,9 @@ MOSS-Image 不接受任何图片输入，无法接入姿势。向不支持姿势
 
 SDXL 人物参考还需要 Animagine XL 3.1 基础模型，可通过 `animagine-xl-3.1-nsfw` Profile 安装。
 
-Qwen-Image-2.1 的两条路由使用官方 Qwen-Image-2.1-Turbo BF16 扩散模型（Comfy-Org 重新打包，8 步、CFG 1、模板中的固定采样表），配套 Qwen3VL INT8 文本编码器与 BF16 VAE（来自 SHA-256 一致的 puzhen 镜像）。基础模型本身可以生成成人内容，因此不再叠加 uncensored LoRA，也不再接受 `loras`、`steps`、`sampler_name` 和 `scheduler` 参数。4090 上 1024×1024 文生图约 33 秒，其中采样约 3 秒，其余为文本编码、CPU VAE 解码和模型搬运。原 Q4_K_M GGUF 与 LoRA 保留在本地作回滚，不再被命名工作流加载。替换的原因与依据见 [设计决定](docs/decisions.md)。
+Qwen-Image-2.1 的两条路由使用官方 Qwen-Image-2.1-Turbo BF16 扩散模型（Comfy-Org 重新打包，8 步、CFG 1、模板中的固定采样表），配套 Qwen3VL INT8 文本编码器与 BF16 VAE（来自 SHA-256 一致的 puzhen 镜像）。基础模型本身可以生成成人内容，因此不再叠加 uncensored LoRA，也不再接受 `loras`、`steps`、`sampler_name` 和 `scheduler` 参数。4090 上 1024×1024 文生图约 6.5 秒，单图编辑约 9 秒，大部分为采样。原 Q4_K_M GGUF 与 LoRA 保留在本地作回滚，不再被命名工作流加载。替换的原因与依据见 [设计决定](docs/decisions.md)。
 
-MOSS-Image-SFT 使用 OpenMOSS 发布的 5B DiT、Qwen3.5 9B 文本编码器和 FLUX.2 小解码器 VAE，按 Hugging Face 目录原样存放在 `ComfyUI/models/moss-image/MOSS-Image-SFT/`，由 `setup_comfyui.ps1` 固定版本安装的官方 MOSS-Image 节点直接读取。默认 1024×1024、50 步、Euler/sgm_uniform、CFG 3、shift 5，并在负向分支跳过第 22 层；每步计算两次；4090 上 1024×1024 约 55 秒，与 Qwen 文生图相当。
+MOSS-Image-SFT 使用 OpenMOSS 发布的 5B DiT、Qwen3.5 9B 文本编码器和 FLUX.2 小解码器 VAE，按 Hugging Face 目录原样存放在 `ComfyUI/models/moss-image/MOSS-Image-SFT/`，由 `setup_comfyui.ps1` 固定版本安装的官方 MOSS-Image 节点直接读取。默认 1024×1024、50 步、Euler/sgm_uniform、CFG 3、shift 5，并在负向分支跳过第 22 层；每步计算两次；4090 上 1024×1024 约 50 秒。
 
 查看状态或停止服务：
 
@@ -255,7 +255,7 @@ Qwen 编辑接口支持单张参考图，输出尺寸随原图按 32 像素取�
 - `image` 与裁剪缩放接口相同；`scale`（大于 1，最多 4），或 `width`/`height`（同时给出且比例不同时先居中裁剪）。
 - `look`：`anime`（动漫、插画、绘画，使用 4x-AnimeSharp，CC BY-NC-SA 4.0，非商用）或 `photo`（照片与写实渲染，使用 Real-ESRGAN x4plus，BSD-3）。不传时，任务结果按生成它的路由选择，上传图片用 `photo` 并给出 `upscale_look_default` 警告。
 - 模型由 `scripts/download_models.ps1 -Profile upscale` 下载并校验。
-- 放大模型保持画面原样，但会抹平照片的细微纹理（墙面、皮肤）。照片输出不超过约 240 万像素（如 1536×1536）时，先用裁剪缩放接口放大 2 倍，再交给 `qwen-image-2.1-edit` 并要求"保持画面不变，只恢复细节和清晰度"，纹理更自然，但耗时约 140 秒、会切换模型，细节也会改变。
+- 放大模型保持画面原样，但会抹平照片的细微纹理（墙面、皮肤）。照片输出不超过约 240 万像素（如 1536×1536）时，先用裁剪缩放接口放大 2 倍，再交给 `qwen-image-2.1-edit` 并要求"保持画面不变，只恢复细节和清晰度"，纹理更自然，但耗时约 25 秒、会切换模型，细节也会改变。
 
 ### 常用接口
 

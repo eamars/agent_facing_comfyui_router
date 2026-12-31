@@ -60,7 +60,6 @@ if ($Action -eq 'start') {
         '--host', $BindHost,
         '--port', [string]$Port,
         '--',
-        '--cpu-vae',
         '--vram-headroom', '1',
         '--reserve-vram', '1',
         '--async-offload', '2'
