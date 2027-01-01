@@ -7,8 +7,7 @@
       "description": "Draws the DWPose skeleton for the output size and applies it with Xinsir OpenPose ControlNet before the route's KSampler.",
       "families": [
         "sdxl",
-        "sdxl-illustrious",
-        "sdxl-ipadapter"
+        "sdxl-illustrious"
       ],
       "mechanism": "controlnet-openpose",
       "controlnet": "xinsir-controlnet-openpose-sdxl-1.0.safetensors",
@@ -30,7 +29,7 @@
             "JANKU v7.77 + DeepSeek Chenkin LoRA (route removed 2026-11-03)",
             "one-obsession",
             "janku-v5-illustrious",
-            "animagine-xl-3.1-nsfw"
+            "Animagine XL 3.1 (route removed 2027-01-01)"
           ]
         },
         "pose_with_pose_words": {
@@ -40,7 +39,7 @@
             "JANKU v7.77 + Claude girl Illustrious LoRA (route removed 2026-11-03)"
           ]
         },
-        "observed": "Standing poses and arm gestures follow well; seated and kneeling poses on Illustrious checkpoints often stay standing unless the prompt also names the pose. Animagine (SDXL) followed every tested pose.",
+        "observed": "Standing poses and arm gestures follow well; seated and kneeling poses on Illustrious checkpoints often stay standing unless the prompt also names the pose.",
         "tool": "scripts/verify_pose_fidelity.py"
       },
       "download_profile": "controlnet-openpose-sdxl"
@@ -74,7 +73,7 @@
           ],
           "subject": "Xiaoman (prompt-only character, no LoRA)"
         },
-        "observed": "Standing, arm, hand-on-hip and seated poses follow; the tested side view did not. The adapter pulls skin darker and trousers tighter than the same prompt without a pose. The thin whole-body skeleton follows better than the OpenPose render (0.75 vs 0.59 in the A/B). Moody Anima Mix followed the seated pose but not raised arms. On claude-girl-anima-turbo the character LoRA keeps her identity but holds her default stance; seated and hand-on-hip poses followed once the prompt named them.",
+        "observed": "Standing, arm, hand-on-hip and seated poses follow; the tested side view did not. The adapter pulls skin darker and trousers tighter than the same prompt without a pose. The thin whole-body skeleton follows better than the OpenPose render (0.75 vs 0.59 in the A/B). Moody Anima Mix followed the seated pose but not raised arms. Character routes hold the character's default stance unless the prompt also names the pose: on claude-girl-anima-turbo with AI girls LoRA v2.5, seated and hand-on-hip poses followed once named, and raised arms turned her to a back view.",
         "tool": "scripts/verify_pose_fidelity.py --set anima",
         "other_routes": {
           "moody-anima-mix": {
@@ -88,9 +87,10 @@
             "cases": 2
           },
           "claude-girl-anima-turbo": {
-            "with_pose": 0.41,
-            "no_pose_baseline": 0.2,
-            "cases": 3
+            "with_pose": 0.17,
+            "with_pose_and_pose_words": 0.47,
+            "cases": 3,
+            "date": "2027-01-01"
           }
         }
       }
@@ -919,7 +919,7 @@
         "fallback": true,
         "exclusive": false,
         "exclusion_rules": [
-          "Do not choose this route when the request explicitly requires a DeepSeek whale girl or NIKKE model-specific style or identity route; those specialized routes outrank this fallback."
+          "Do not choose this route when the request explicitly requires a DeepSeek whale girl model-specific style or identity route; that specialized route outranks this fallback."
         ]
       },
       "capabilities": {
@@ -1040,7 +1040,6 @@
         ],
         "not_for": [
           "exact DeepSeek whale girl identity",
-          "exact NIKKE character identity",
           "SDXL/Illustrious LoRA adapters",
           "high-resolution upscaling/detailing"
         ],
@@ -1053,16 +1052,21 @@
         ],
         "specific_route_precedence": [
           "moody-anima-inpaint",
-          "sdxl-face-reference-ipadapter",
           "deepseek-whale-girl-anima-turbo",
-          "animagine-xl-3.1-nsfw",
           "claude-girl-anima-turbo",
           "chatgpt-girl-anima-turbo",
           "qwen-girl-anima-turbo",
           "gemini-girl-anima-turbo",
           "glm-girl-anima-turbo",
           "grok-girl-anima-turbo",
-          "kimi-girl-anima-turbo"
+          "kimi-girl-anima-turbo",
+          "llama-girl-anima-turbo",
+          "bing-girl-anima-turbo",
+          "wenxin-girl-anima-turbo",
+          "minimax-girl-anima-turbo",
+          "opencode-girl-anima-turbo",
+          "mimo-girl-anima-turbo",
+          "seedance-girl-anima-turbo"
         ]
       },
       "agent_hints": {
@@ -1079,7 +1083,7 @@
         "negative_prompt": "Accepted as a parameter, but ineffective at the default CFG 1. Guidance above 1 activates negative conditioning and changes distilled-model behavior.",
         "input_image": "Optional reference image is accepted through input_image for latent image-to-image; use denoise to control adherence.",
         "avoid": [
-          "routing named DeepSeek whale girl or NIKKE requests here",
+          "routing named DeepSeek whale girl requests here",
           "SDXL-specific LoRA trigger words",
           "assuming the base checkpoint alone guarantees a named character likeness",
           "requesting the optional reference-workflow upscale branch through this minimal route"
@@ -1586,366 +1590,6 @@
       }
     },
     {
-      "id": "sdxl-face-reference-ipadapter",
-      "name": "SDXL Face Reference — IPAdapter Plus Face",
-      "description": "Face-centric reference workflow using Animagine XL 3.1 and the SDXL IPAdapter Plus Face preset. The agent still supplies the character, outfit, pose and scene prompt.",
-      "family": "sdxl-ipadapter",
-      "resident_group": "sdxl-animagine-ipadapter-face",
-      "tags": [
-        "anime",
-        "sdxl",
-        "face-reference",
-        "ipadapter",
-        "portrait"
-      ],
-      "file": "sdxl_face_reference_ipadapter.json",
-      "model_ids": [
-        "animagine-xl-3.1-checkpoint",
-        "ipadapter-plus-face-sdxl-vith",
-        "clip-vision-vit-h-ipadapter",
-        "dwpose-pose-extractor"
-      ],
-      "routing": {
-        "selector_scope": "workflow-model",
-        "selector_fields": [
-          "domain",
-          "style",
-          "input_mode"
-        ],
-        "domains": [
-          "general",
-          "anime",
-          "anime-portrait",
-          "blue-archive",
-          "nikke",
-          "character-illustration"
-        ],
-        "aliases": [
-          "IPAdapter face",
-          "face reference",
-          "face-only reference",
-          "人脸参考",
-          "脸部参考",
-          "面部参考"
-        ],
-        "styles": [
-          "face-reference",
-          "face reference",
-          "face identity",
-          "portrait identity",
-          "portrait"
-        ],
-        "input_modes": [
-          "face-reference"
-        ],
-        "priority": 70,
-        "fallback": false,
-        "exclusive": false,
-        "required_selectors": [
-          "input_mode"
-        ],
-        "strict_style": false,
-        "exclusion_rules": [
-          "Use this route for a face-centric reference, not for exact pixel copying, pose transfer, clothing transfer or local edits."
-        ]
-      },
-      "capabilities": {
-        "modalities": [
-          "text-to-image-with-face-reference"
-        ],
-        "input_types": [
-          "text",
-          "image",
-          "face"
-        ],
-        "input_modes": [
-          "face-reference"
-        ],
-        "output_types": [
-          "image"
-        ],
-        "architectures": [
-          "sdxl"
-        ],
-        "styles": [
-          "anime",
-          "portrait",
-          "face-reference",
-          "gacha illustration"
-        ],
-        "lora_support": false,
-        "ipadapter_support": true,
-        "face_only": true,
-        "reference_scope": "face-centric; the prompt controls outfit, pose, background and scene",
-        "control_scope": [
-          "facial appearance and portrait identity cues"
-        ],
-        "not_controlled": [
-          "exact clothing",
-          "exact body pose",
-          "exact background",
-          "pixel identity guarantee"
-        ],
-        "prompt_dialect": "danbooru-tags",
-        "natural_language": false,
-        "character_identity": "medium; face-centric reference conditioning, not FaceID recognition",
-        "style_control": "medium",
-        "outfit_control": "prompt dependent",
-        "composition_control": "prompt dependent",
-        "recommended_resolutions": [
-          "832x1216",
-          "1024x1024"
-        ],
-        "performance": "medium"
-      },
-      "input_contract": {
-        "text": {
-          "required": true,
-          "parameter": "prompt",
-          "format": "short-to-detailed SDXL Danbooru-style tags; include the requested character and outfit because the adapter is face-centric"
-        },
-        "face": {
-          "supported": true,
-          "required": true,
-          "parameter": "face_image",
-          "mode": "face-reference",
-          "accepted_sources": [
-            "comfyui-input",
-            "http-upload"
-          ],
-          "format": "Any clear picture of one person: the service crops it to the largest face DWPose finds (a head shot is used as is; input_fit=none keeps the whole image, which the adapter centre-crops). A character sheet or multi-view sheet is a weak face reference and can introduce duplicate subjects.",
-          "upload": {
-            "endpoint": "/upload/image",
-            "method": "POST",
-            "content_type": "multipart/form-data",
-            "file_field": "image",
-            "type_field": "type",
-            "type_value": "input",
-            "list_endpoint": "/project/inputs",
-            "response_to_parameter": "Join returned subfolder and name with '/' and pass the result as parameters.face_image."
-          },
-          "job_output_reference": false
-        },
-        "parameter_aliases": {
-          "subject": "prompt"
-        },
-        "required_fields": [
-          "prompt",
-          "face_image"
-        ],
-        "required_fields_apply_after_aliases": true
-      },
-      "validation": {
-        "status": "verified-by-runtime-probe",
-        "scope": "named-API face-reference route",
-        "probes": [
-          {
-            "mode": "face-reference-named-API",
-            "status": "success",
-            "job_id": "b8f04679-0c13-4d12-b5e4-f196985d22a1",
-            "prompt_class": "sfw",
-            "face_image": "xiaoman_portrait.png",
-            "steps": 2,
-            "resolution": "512x768"
-          },
-          {
-            "mode": "face-reference-named-API",
-            "status": "success",
-            "job_id": "57f48204-9f99-4a97-89c1-2e1d4de6864f",
-            "prompt_class": "sfw",
-            "date": "2026-09-17",
-            "elapsed_ms": 12297,
-            "scope": "API validation, installed-model execution and output delivery; not a visual-fidelity benchmark"
-          }
-        ],
-        "limitations": [
-          "An SFW execution probe validates model/node loading and face-image plumbing, not exact likeness or NSFW quality."
-        ]
-      },
-      "selection": {
-        "best_for": [
-          "face-centric reference portraits",
-          "keeping a supplied face while changing the scene or outfit",
-          "SDXL anime generation with a portrait reference"
-        ],
-        "not_for": [
-          "local clothing edits",
-          "pose transfer",
-          "depth control",
-          "exact character identity without a clear face reference",
-          "FaceID-grade identity matching"
-        ],
-        "priority_signals": [
-          "face reference",
-          "face-only",
-          "IPAdapter",
-          "portrait identity",
-          "keep the face"
-        ]
-      },
-      "agent_hints": {
-        "prompt_scope": "Use ordered SDXL tags for subject count, character, series, appearance, outfit, pose, camera, scene and lighting. The face image supplies an additional face-centric cue.",
-        "optional_fields": [
-          "negative_prompt",
-          "ipadapter_weight",
-          "seed",
-          "width",
-          "height",
-          "steps",
-          "cfg"
-        ],
-        "face_image": "Use a clear picture of one person; it is cropped to the face. This input is not the same as input_image and is not copied from a previous job automatically.",
-        "ipadapter_weight": "Start around 0.65-0.85. Higher values increase face-reference influence but can reduce prompt control; this is an IPAdapter Plus Face route, not FaceID.",
-        "negative_prompt": "supported; keep it focused on duplicate subjects, multiple views, anatomy, text and watermark",
-        "avoid": [
-          "using a three-view reference when a single portrait is available",
-          "expecting the adapter to carry the outfit or pose",
-          "using FaceID-only assumptions or InsightFace trigger syntax"
-        ],
-        "suggested_prompt_details": [
-          "face_image",
-          "prompt"
-        ],
-        "prompt_details_are_advisory": true,
-        "recommended": {
-          "steps": [
-            20,
-            30
-          ],
-          "cfg": [
-            5,
-            7
-          ]
-        },
-        "recommendations_are_advisory": true
-      },
-      "compatibility_notes": [
-        "The graph uses IPAdapter Unified Loader with the real PLUS FACE (portraits) preset and the matching SDXL ViT-H CLIP Vision encoder.",
-        "The selected adapter is the official IPAdapter Plus Face SDXL model; it does not require the FaceID InsightFace stack.",
-        "Animagine XL 3.1 remains the base checkpoint; character, outfit and pose are intentionally prompt inputs rather than additional routing dimensions."
-      ],
-      "prompting": {
-        "style": "comma-separated SDXL anime tags",
-        "structure": [
-          "quality",
-          "subject count",
-          "character/series",
-          "appearance",
-          "outfit",
-          "pose",
-          "camera",
-          "scene",
-          "lighting"
-        ],
-        "quality_prefix": "masterpiece, best quality, very aesthetic, absurdres",
-        "recommended": {
-          "width": 832,
-          "height": 1216,
-          "steps": 28,
-          "cfg": 6.0,
-          "ipadapter_weight": 0.8,
-          "sampler_name": "euler_ancestral",
-          "scheduler": "normal"
-        },
-        "negative_prompt": "worst quality, low quality, lowres, bad anatomy, bad hands, extra fingers, duplicate, multiple views, text, watermark, blurry",
-        "examples": [
-          {
-            "purpose": "Face reference while changing scene and outfit",
-            "prompt": "masterpiece, best quality, very aesthetic, absurdres, 1girl, solo, blue archive, anime girl, long blonde hair, blue eyes, white casual blouse, pleated skirt, standing, looking at viewer, outdoor cafe, soft evening light"
-          }
-        ]
-      },
-      "source": {
-        "model_url": "https://huggingface.co/h94/IP-Adapter/blob/main/sdxl_models/ip-adapter-plus-face_sdxl_vit-h.safetensors",
-        "node_url": "https://github.com/comfyorg/comfyui-ipadapter"
-      },
-      "required_files": [
-        "models/checkpoints/Animagine_XL_3.1.safetensors",
-        "models/ipadapter/ip-adapter-plus-face_sdxl_vit-h.safetensors",
-        "models/clip_vision/CLIP-ViT-H-14-laion2B-s32B-b79K.safetensors"
-      ],
-      "bindings": {
-        "prompt": {
-          "node": "5",
-          "input": "text"
-        },
-        "negative_prompt": {
-          "node": "6",
-          "input": "text"
-        },
-        "face_image": {
-          "node": "3",
-          "input": "image"
-        },
-        "ipadapter_weight": {
-          "node": "4",
-          "input": "weight"
-        },
-        "width": {
-          "node": "7",
-          "input": "width"
-        },
-        "height": {
-          "node": "7",
-          "input": "height"
-        },
-        "batch_size": {
-          "node": "7",
-          "input": "batch_size"
-        },
-        "seed": {
-          "node": "8",
-          "input": "seed"
-        },
-        "steps": {
-          "node": "8",
-          "input": "steps"
-        },
-        "cfg": {
-          "node": "8",
-          "input": "cfg"
-        },
-        "denoise": {
-          "node": "8",
-          "input": "denoise"
-        },
-        "sampler_name": {
-          "node": "8",
-          "input": "sampler_name"
-        },
-        "scheduler": {
-          "node": "8",
-          "input": "scheduler"
-        },
-        "filename_prefix": {
-          "node": "10",
-          "input": "filename_prefix"
-        }
-      },
-      "defaults": {
-        "width": 832,
-        "height": 1216,
-        "batch_size": 1,
-        "steps": 28,
-        "cfg": 6.0,
-        "denoise": 1.0,
-        "ipadapter_weight": 0.8,
-        "sampler_name": "euler_ancestral",
-        "scheduler": "normal",
-        "filename_prefix": "sdxl_face_reference_ipadapter"
-      },
-      "resource_limits": {
-        "max_total_pixels": 2359296,
-        "basis": "Deployment admission budget for total width * height * batch, not a guarantee of model fit. Adjust here after measuring the selected hardware."
-      },
-      "control_ports": {
-        "inpaint": false,
-        "face_reference": true,
-        "controlnet": false,
-        "image_to_image": false
-      }
-    },
-    {
       "id": "moody-desire-v30",
       "name": "Moody Desire Mix v3.0",
       "description": "Moody Desire Mix v3.0 on Flux.2 Klein, 4 steps: realistic people and portraits first, anime and stylized images too. Its specialty is explicit realistic images. Natural-language prompts.",
@@ -2255,389 +1899,6 @@
       }
     },
     {
-      "id": "animagine-xl-3.1-nsfw",
-      "name": "Animagine XL 3.1 - NIKKE (optional Rapi adapter)",
-      "description": "Anime SDXL workflow using Animagine XL 3.1 with NIKKE profile and Rapi LoRAs.",
-      "family": "sdxl",
-      "resident_group": "sdxl-animagine31-nikke",
-      "tags": [
-        "anime",
-        "sdxl",
-        "nikke",
-        "rapi"
-      ],
-      "file": "animagine_xl_3_1_nsfw.json",
-      "model_ids": [
-        "animagine-xl-3.1-checkpoint",
-        "nikke-profile-animagine-xl",
-        "nikke-rapi-pony-sdxl"
-      ],
-      "routing": {
-        "selector_scope": "workflow-model",
-        "selector_fields": [
-          "domain",
-          "style",
-          "input_mode"
-        ],
-        "domains": [
-          "nikke",
-          "goddess-of-victory-nikke"
-        ],
-        "aliases": [
-          "NIKKE",
-          "Goddess of Victory: NIKKE",
-          "胜利女神妮姬",
-          "妮姬",
-          "ニケ"
-        ],
-        "styles": [
-          "anime",
-          "danbooru",
-          "character illustration"
-        ],
-        "priority": 100,
-        "fallback": false,
-        "exclusive": true
-      },
-      "capabilities": {
-        "modalities": [
-          "text-to-image",
-          "image-to-image"
-        ],
-        "input_types": [
-          "text",
-          "image"
-        ],
-        "input_modes": [
-          "text-to-image",
-          "image-to-image"
-        ],
-        "architectures": [
-          "sdxl"
-        ],
-        "styles": [
-          "anime",
-          "danbooru",
-          "character illustration"
-        ],
-        "subjects": [
-          "NIKKE",
-          "Rapi"
-        ],
-        "lora_support": true,
-        "prompt_dialect": "danbooru-tags",
-        "natural_language": false,
-        "character_identity": "LoRA-assisted; Rapi identity depends on the selected Rapi trigger",
-        "style_control": "profile LoRA plus tags",
-        "outfit_control": "outfit-specific LoRA trigger plus tags",
-        "composition_control": "tags",
-        "weapon_control": "tags; not guaranteed by the current adapters",
-        "recommended_resolutions": [
-          "832x1216",
-          "1024x1024"
-        ],
-        "performance": "medium"
-      },
-      "input_contract": {
-        "text": {
-          "required": true,
-          "parameter": "prompt",
-          "format": "ordered Danbooru-style tags"
-        },
-        "image": {
-          "supported": true,
-          "required": false,
-          "parameter": "input_image",
-          "mode": "latent-img2img",
-          "accepted_sources": [
-            "comfyui-input",
-            "http-upload"
-          ],
-          "upload": {
-            "endpoint": "/upload/image",
-            "method": "POST",
-            "content_type": "multipart/form-data",
-            "file_field": "image",
-            "type_field": "type",
-            "type_value": "input",
-            "list_endpoint": "/project/inputs",
-            "response_to_parameter": "Join returned subfolder and name with '/' and pass the result as input_image."
-          },
-          "job_output_reference": false,
-          "processing": "LoadImage -> ImageScale -> VAEEncode -> RepeatLatentBatch -> sampler. Explicit width/height set output size (stretch); one dimension preserves aspect ratio; omitted dimensions use source size rounded down to multiples of 8. batch_size is honored.",
-          "default_denoise": 0.65,
-          "use_for": "Restyle or vary the source in this route's model style. Composition and colours carry over; character identity is not guaranteed. Lower denoise keeps more of the source. For instruction edits use qwen-image-2.1-edit; for the same face in a new scene use a face-reference route; to repaint one region use an inpaint route."
-        },
-        "parameter_aliases": {
-          "subject": "prompt"
-        },
-        "required_fields": [
-          "prompt"
-        ],
-        "required_fields_apply_after_aliases": true
-      },
-      "validation": {
-        "status": "verified-by-runtime-probe",
-        "scope": "named-API-and-native-latent-I2I-graph",
-        "probes": [
-          {
-            "mode": "text-to-image",
-            "status": "success",
-            "job_id": "279f3041-cc14-431e-a24d-357ddb4e3bcd",
-            "prompt_class": "sfw"
-          },
-          {
-            "mode": "image-to-image-native-graph",
-            "status": "success",
-            "job_id": "7261d666-1199-43e0-a3b0-61976c54d48c",
-            "prompt_class": "sfw"
-          },
-          {
-            "mode": "image-to-image-named-API",
-            "status": "success",
-            "job_id": "548c1c01-f453-4af1-a08b-17aa8703f6c2",
-            "prompt_class": "sfw"
-          },
-          {
-            "mode": "text-to-image-named-API",
-            "status": "success",
-            "job_id": "1bea3e5e-52f6-4239-8d75-da3fc67d1ea7",
-            "prompt_class": "sfw",
-            "date": "2026-09-17",
-            "elapsed_ms": 10172,
-            "scope": "API validation, installed-model execution and output delivery; not a visual-fidelity benchmark"
-          }
-        ],
-        "limitations": [
-          "Low-step probes validate graph execution and adapter loading, not character fidelity or NSFW quality."
-        ]
-      },
-      "selection": {
-        "best_for": [
-          "anime character tags",
-          "NIKKE/Rapi",
-          "SDXL LoRA composition"
-        ],
-        "not_for": [
-          "Flux.2/Klein graphs",
-          "Pony-only or Illustrious-only LoRAs without compatibility testing"
-        ],
-        "priority_signals": [
-          "anime",
-          "SDXL",
-          "NIKKE",
-          "Rapi",
-          "Danbooru tags"
-        ]
-      },
-      "agent_hints": {
-        "prompt_scope": "Use ordered comma-separated tags and include the series, character, appearance, outfit trigger, pose and camera/scene details.",
-        "optional_fields": [
-          "outfit",
-          "accessories",
-          "weapon",
-          "camera",
-          "scene",
-          "lighting"
-        ],
-        "adapter_selection": {
-          "concept": "Keep enabled for the NIKKE profile; use trigger IncrsNikkeProfile.",
-          "rapi": "Disabled by default: this adapter was trained for Pony, not Animagine. Enable loras.rapi explicitly only for a Rapi experiment; visual compatibility is unverified."
-        },
-        "avoid": [
-          "natural-language paragraphs",
-          "Pony-only triggers not listed by this route"
-        ],
-        "suggested_prompt_details": [
-          "character",
-          "series",
-          "appearance",
-          "pose"
-        ],
-        "prompt_details_are_advisory": true,
-        "recommended": {
-          "steps": [
-            20,
-            30
-          ],
-          "cfg": [
-            5,
-            7
-          ]
-        },
-        "recommendations_are_advisory": true
-      },
-      "prompting": {
-        "style": "comma-separated Danbooru-style tags",
-        "structure": [
-          "quality",
-          "subject count",
-          "character",
-          "series",
-          "appearance",
-          "pose",
-          "camera",
-          "scene",
-          "lighting"
-        ],
-        "quality_prefix": "masterpiece, best quality, very aesthetic, absurdres",
-        "recommended": {
-          "width": 832,
-          "height": 1216,
-          "steps": 28,
-          "cfg": 6.0,
-          "sampler_name": "euler_ancestral",
-          "scheduler": "normal"
-        },
-        "negative_prompt": "worst quality, lowres, bad anatomy, bad hands, extra fingers, missing fingers, deformed, blurry, text, watermark, logo, signature, censored, mosaic censorship",
-        "lora_triggers": {
-          "concept": {
-            "trigger": "IncrsNikkeProfile",
-            "default_strength": 0.9
-          },
-          "rapi": {
-            "triggers": [
-              "rapidef",
-              "rapiswim",
-              "rapirnd"
-            ],
-            "default_strength": 0.0
-          }
-        },
-        "examples": [
-          {
-            "purpose": "Rapi portrait",
-            "prompt": "masterpiece, best quality, very aesthetic, absurdres, 1girl, solo, rapi (nikke), goddess of victory: nikke, IncrsNikkeProfile, rapidef, standing, looking at viewer, red eyes, brown hair, black beret"
-          }
-        ]
-      },
-      "required_files": [
-        "models/checkpoints/Animagine_XL_3.1.safetensors",
-        "models/loras/NIKKES_GoddessOfVictory_Concept.safetensors",
-        "models/loras/NIKKES_Rapi.safetensors"
-      ],
-      "compatibility_notes": [
-        "Animagine XL 3.1 is an SDXL checkpoint and expects SDXL/Danbooru-style tags.",
-        "The profile LoRA is the Animagine/SDXL variant and uses IncrsNikkeProfile.",
-        "The current Rapi asset is the Pony-XL/SDXL-shaped variant; it is not the legacy SD1.5 Rapi LoRA. Results are not guaranteed to match a native Animagine-trained Rapi LoRA.",
-        "The Rapi adapter is disabled by default. loras.rapi is an explicit experimental opt-in; loading success is not evidence of visual compatibility."
-      ],
-      "bindings": {
-        "prompt": {
-          "node": "4",
-          "input": "text"
-        },
-        "negative_prompt": {
-          "node": "5",
-          "input": "text"
-        },
-        "width": {
-          "node": "6",
-          "input": "width"
-        },
-        "height": {
-          "node": "6",
-          "input": "height"
-        },
-        "batch_size": {
-          "node": "6",
-          "input": "batch_size"
-        },
-        "seed": {
-          "node": "7",
-          "input": "seed"
-        },
-        "steps": {
-          "node": "7",
-          "input": "steps"
-        },
-        "cfg": {
-          "node": "7",
-          "input": "cfg"
-        },
-        "denoise": {
-          "node": "7",
-          "input": "denoise"
-        },
-        "sampler_name": {
-          "node": "7",
-          "input": "sampler_name"
-        },
-        "scheduler": {
-          "node": "7",
-          "input": "scheduler"
-        },
-        "filename_prefix": {
-          "node": "9",
-          "input": "filename_prefix"
-        },
-        "concept_strength_model": {
-          "node": "2",
-          "input": "strength_model"
-        },
-        "concept_strength_clip": {
-          "node": "2",
-          "input": "strength_clip"
-        },
-        "rapi_strength_model": {
-          "node": "3",
-          "input": "strength_model"
-        },
-        "rapi_strength_clip": {
-          "node": "3",
-          "input": "strength_clip"
-        }
-      },
-      "lora_bindings": {
-        "concept": {
-          "file": "NIKKES_GoddessOfVictory_Concept.safetensors",
-          "trigger": "IncrsNikkeProfile",
-          "default": 0.9,
-          "strength_model": "concept_strength_model",
-          "strength_clip": "concept_strength_clip"
-        },
-        "rapi": {
-          "file": "NIKKES_Rapi.safetensors",
-          "triggers": [
-            "rapidef",
-            "rapiswim",
-            "rapirnd"
-          ],
-          "default": 0.0,
-          "strength_model": "rapi_strength_model",
-          "strength_clip": "rapi_strength_clip"
-        }
-      },
-      "defaults": {
-        "width": 832,
-        "height": 1216,
-        "batch_size": 1,
-        "steps": 28,
-        "cfg": 6.0,
-        "denoise": 1.0,
-        "sampler_name": "euler_ancestral",
-        "scheduler": "normal",
-        "filename_prefix": "animagine_xl_3_1_nsfw",
-        "loras": {
-          "concept": 0.9,
-          "rapi": 0.0
-        }
-      },
-      "resource_limits": {
-        "max_total_pixels": 2359296,
-        "basis": "Deployment admission budget for total width * height * batch, not a guarantee of model fit. Adjust here after measuring the selected hardware."
-      },
-      "control_ports": {
-        "inpaint": false,
-        "face_reference": false,
-        "controlnet": false,
-        "image_to_image": true
-      },
-      "previous_ids": [
-        "sdxl-openpose-controlnet"
-      ]
-    },
-    {
       "id": "anima-turbo-v1-1",
       "name": "Official Anima Turbo v1.1 — High-Precision General Anime",
       "description": "The official Anima Turbo v1.1 BF16 diffusion model for general anime and illustration generation. It is preferred over the retained Moody Anima fallback for generic Anima requests, while Moody remains available for side-by-side comparison.",
@@ -2694,7 +1955,7 @@
         "fallback": true,
         "exclusive": false,
         "exclusion_rules": [
-          "Do not choose this route when a request explicitly requires a model-specific DeepSeek whale girl or NIKKE identity/style route.",
+          "Do not choose this route when a request explicitly requires a model-specific DeepSeek whale girl identity/style route.",
           "Use the Anima IPAdapter route when a face reference is the primary input requirement."
         ]
       },
@@ -2812,7 +2073,6 @@
         ],
         "not_for": [
           "exact DeepSeek whale girl identity",
-          "exact NIKKE character identity",
           "face-reference conditioning",
           "SDXL or Illustrious LoRAs"
         ],
@@ -2827,16 +2087,21 @@
         "specific_route_precedence": [
           "anima-turbo-face-reference-ipadapter",
           "moody-anima-inpaint",
-          "sdxl-face-reference-ipadapter",
           "deepseek-whale-girl-anima-turbo",
-          "animagine-xl-3.1-nsfw",
           "claude-girl-anima-turbo",
           "chatgpt-girl-anima-turbo",
           "qwen-girl-anima-turbo",
           "gemini-girl-anima-turbo",
           "glm-girl-anima-turbo",
           "grok-girl-anima-turbo",
-          "kimi-girl-anima-turbo"
+          "kimi-girl-anima-turbo",
+          "llama-girl-anima-turbo",
+          "bing-girl-anima-turbo",
+          "wenxin-girl-anima-turbo",
+          "minimax-girl-anima-turbo",
+          "opencode-girl-anima-turbo",
+          "mimo-girl-anima-turbo",
+          "seedance-girl-anima-turbo"
         ]
       },
       "agent_hints": {
@@ -3363,8 +2628,8 @@
     },
     {
       "id": "claude-girl-anima-turbo",
-      "name": "Claude girl — Anima Turbo v1.1 + character LoRA",
-      "description": "Claude girl character route: official Anima Turbo v1.1 with siling40's Anima 2B LoRA. Design: Claude-chan / 'ors scholar': very long orange hair, orange eyes, orange flower and black bow in her hair, white scholar dress with black corset, white capelet and gold chain. Preferred Claude girl route for SFW.",
+      "name": "Claude girl — Anima Turbo v1.1 + AI girls LoRA v2.5",
+      "description": "Claude girl character route: official Anima Turbo v1.1 with aiseaK's multi-character AI girls LoRA v2.5, trigger 'claude'. Design: very long orange hair, orange eyes, orange flower and black bow in her hair, white scholar dress with black corset, white capelet, black and orange overskirt and gold chain. The only Claude girl route.",
       "family": "anima-turbo",
       "resident_group": "anima-turbo-v1-1",
       "tags": [
@@ -3379,13 +2644,13 @@
         "anima-turbo-v1-1-checkpoint",
         "qwen-3-0-6b-anima-text-encoder",
         "qwen-image-vae-anima",
-        "claude-girl-anima-lora"
+        "ai-girls-aiseak-anima-lora"
       ],
       "required_files": [
         "models/diffusion_models/anima-turbo-v1.1.safetensors",
         "models/text_encoders/qwen_3_06b_base.safetensors",
         "models/vae/qwen_image_vae.safetensors",
-        "models/loras/Claude_Girl_OrsScholar_Anima2B.safetensors"
+        "models/loras/AI_Girls_aiseaK_v2_5_Anima2B.safetensors"
       ],
       "routing": {
         "selector_scope": "workflow-model",
@@ -3451,7 +2716,7 @@
         "prompt_dialect": "natural-language-and-danbooru-style-tags",
         "natural_language": true,
         "precision": "bf16 published weights",
-        "character_identity": "LoRA-assisted; trigger 'ors scholar' plus her identity tags",
+        "character_identity": "LoRA-assisted; trigger 'claude' plus her identity tags",
         "style_control": "medium-to-strong",
         "outfit_control": "medium through prompt",
         "composition_control": "medium through prompt",
@@ -3505,15 +2770,14 @@
       },
       "validation": {
         "status": "verified-by-runtime-probe",
-        "scope": "native graph with the candidate LoRA on Anima Turbo v1.1",
+        "scope": "native graph with AI girls LoRA v2.5 at 0.8 on Anima Turbo v1.1",
         "probes": [
           {
             "mode": "text-to-image-native-graph",
             "status": "success",
             "prompt_class": "sfw",
-            "date": "2026-10-25",
-            "seed": 101,
-            "scope": "Candidate comparison; identity visually confirmed. Not an NSFW benchmark."
+            "date": "2027-01-01",
+            "scope": "Two scenes; design visually consistent."
           }
         ]
       },
@@ -3534,7 +2798,7 @@
         ]
       },
       "agent_hints": {
-        "prompt_scope": "Start with 'masterpiece, best quality, ors scholar, 1girl, solo, adult, orange hair, very long hair, orange eyes, hair flower, orange flower, black hair bow', then outfit (white dress, black corset, white capelet, gold chain, long skirt is her own), pose, scene and lighting. Write her as an adult woman: keep 'adult' in the prompt and never add age-lowering tags (loli, child, petite body descriptors aimed at youth).",
+        "prompt_scope": "Start with 'masterpiece, best quality, claude, 1girl, solo, adult, orange hair, very long hair, orange eyes, hair flower, orange flower, black hair bow', then outfit (white dress, black corset, white capelet, black and orange overskirt, gold chain, long skirt is her own), pose, scene and lighting. Write her as an adult woman: keep 'adult' in the prompt and never add age-lowering tags (loli, child, petite body descriptors aimed at youth).",
         "optional_fields": [
           "character",
           "series",
@@ -3570,13 +2834,13 @@
         },
         "recommendations_are_advisory": true,
         "adapter_selection": {
-          "character": "Default 1.0; the probe at this strength held her design on Anima Turbo."
+          "character": "Default 0.8, the strength tested; lower it to loosen her design."
         }
       },
       "compatibility_notes": [
-        "The LoRA was trained on Anima Base v1.0 (2B, 28 blocks) from 375 images; Anima Turbo v1.1 shares that architecture.",
+        "aiseaK's AI girls LoRA v2.5 (Anima Base v1.0) carries 15 AI-mascot girls; each is selected by her own trigger, here 'claude'. The author recommends it for one character at a time.",
         "LoraLoaderModelOnly sits between UNETLoader and ModelSamplingAuraFlow; the LoRA has no text-encoder weights.",
-        "Fan-made design, not affiliated with Anthropic; non-commercial use only."
+        "Fan-made design, not affiliated with the AI company it personifies."
       ],
       "prompting": {
         "style": "ordered natural-language description with optional Danbooru-style tags",
@@ -3604,7 +2868,7 @@
         "examples": [
           {
             "purpose": "SFW character portrait",
-            "prompt": "masterpiece, best quality, ors scholar, 1girl, solo, adult, orange hair, very long hair, orange eyes, hair flower, orange flower, black hair bow, white dress, black corset, white capelet, gold chain, long skirt, standing, looking at viewer, smile, cowboy shot, sunlit garden, soft daylight"
+            "prompt": "masterpiece, best quality, claude, 1girl, solo, adult, orange hair, very long hair, orange eyes, hair flower, orange flower, black hair bow, white dress, black corset, white capelet, black and orange overskirt, gold chain, long skirt, standing, looking at viewer, smile, cowboy shot, sunlit garden, soft daylight"
           }
         ],
         "negative_prompt_effective_at_default": false,
@@ -3613,17 +2877,17 @@
         ],
         "lora_triggers": {
           "character": {
-            "trigger": "ors scholar",
-            "default_strength": 1.0
+            "trigger": "claude",
+            "default_strength": 0.8
           }
         }
       },
       "source": {
-        "creator": "siling40",
-        "civitai_model_id": 2972520,
-        "civitai_version_id": 3368645,
-        "local_file": "Claude_Girl_OrsScholar_Anima2B.safetensors",
-        "sha256": "21986AFC5D6731A9985920318B1DC811E00D34C371ED0813E5949A554BE6BECF"
+        "creator": "aiseaK",
+        "civitai_model_id": 3031455,
+        "civitai_version_id": 3537982,
+        "local_file": "AI_Girls_aiseaK_v2_5_Anima2B.safetensors",
+        "sha256": "816C94A716FFA35B2D1B2D0D7388BF19D3B5648421C43F4E7886FD5C01D535D1"
       },
       "bindings": {
         "prompt": {
@@ -3690,7 +2954,7 @@
         "scheduler": "simple",
         "filename_prefix": "claude_girl_anima_turbo",
         "loras": {
-          "character": 1.0
+          "character": 0.8
         }
       },
       "resource_limits": {
@@ -3705,9 +2969,9 @@
       },
       "lora_bindings": {
         "character": {
-          "file": "Claude_Girl_OrsScholar_Anima2B.safetensors",
-          "trigger": "ors scholar",
-          "default": 1.0,
+          "file": "AI_Girls_aiseaK_v2_5_Anima2B.safetensors",
+          "trigger": "claude",
+          "default": 0.8,
           "strength_model": "character_strength_model"
         }
       }
@@ -4770,8 +4034,8 @@
     },
     {
       "id": "glm-girl-anima-turbo",
-      "name": "GLM girl — Anima Turbo v1.1 + aigirls character LoRA",
-      "description": "GLM girl (GLM 智谱娘) character route: official Anima Turbo v1.1 with aiseaK's multi-character aigirls Anima LoRA, trigger 'aigirls, aigirls（glm）'. Design: black-haired fox girl with a sleep-mask headdress and Z ornament, black-and-white gothic lolita dress, white lace-up boots. The only GLM girl route, for SFW and NSFW.",
+      "name": "GLM girl — Anima Turbo v1.1 + AI girls LoRA v2.5",
+      "description": "GLM girl (GLM 智谱娘) character route: official Anima Turbo v1.1 with aiseaK's multi-character AI girls LoRA v2.5, trigger 'glm'. Design: black-haired fox girl with a sleep-mask headdress and Z ornament, black-and-white gothic lolita dress, white lace-up boots. The only GLM girl route, for SFW and NSFW.",
       "family": "anima-turbo",
       "resident_group": "anima-turbo-v1-1",
       "tags": [
@@ -4792,7 +4056,7 @@
         "models/diffusion_models/anima-turbo-v1.1.safetensors",
         "models/text_encoders/qwen_3_06b_base.safetensors",
         "models/vae/qwen_image_vae.safetensors",
-        "models/loras/AI_Girls_aiseaK_Anima2B.safetensors"
+        "models/loras/AI_Girls_aiseaK_v2_5_Anima2B.safetensors"
       ],
       "routing": {
         "selector_scope": "workflow-model",
@@ -4812,8 +4076,7 @@
           "智谱清言娘",
           "GLM fox girl",
           "Zhipu girl",
-          "GLM girl",
-          "aigirls（glm）"
+          "GLM girl"
         ],
         "styles": [
           "anima",
@@ -4857,7 +4120,7 @@
         "prompt_dialect": "natural-language-and-danbooru-style-tags",
         "natural_language": true,
         "precision": "bf16 published weights",
-        "character_identity": "LoRA-assisted; trigger 'aigirls, aigirls（glm）' plus her identity tags",
+        "character_identity": "LoRA-assisted; trigger 'glm' plus her identity tags",
         "style_control": "medium-to-strong",
         "outfit_control": "medium through prompt",
         "composition_control": "medium through prompt",
@@ -4911,18 +4174,14 @@
       },
       "validation": {
         "status": "verified-by-runtime-probe",
-        "scope": "native graph with the aigirls LoRA on Anima Turbo v1.1",
+        "scope": "native graph with AI girls LoRA v2.5 at 0.8 on Anima Turbo v1.1",
         "probes": [
           {
             "mode": "text-to-image-native-graph",
             "status": "success",
             "prompt_class": "sfw",
-            "date": "2026-11-03",
-            "seeds": [
-              101,
-              202
-            ],
-            "scope": "Compared with the Lanpose public setting sheet; identity visually confirmed."
+            "date": "2027-01-01",
+            "scope": "Two scenes; design visually consistent."
           }
         ]
       },
@@ -4942,7 +4201,7 @@
         ]
       },
       "agent_hints": {
-        "prompt_scope": "Start with 'masterpiece, best quality, aigirls, aigirls（glm）, 1girl, solo, adult, black hair, very long hair, black eyes, fox ears, fox tail, sleep mask, Z hair ornament, hair bell, white lace headdress, tassel', then outfit (white blouse, frilled sleeves, frilled collar, black ribbon, black corset, white gem, chain, black long skirt, frills, white pleated skirt, white lace-up boots is her own), pose, scene and lighting. Write her as an adult woman: keep 'adult' in the prompt and never add age-lowering tags (loli, child, petite body descriptors aimed at youth).",
+        "prompt_scope": "Start with 'masterpiece, best quality, glm, 1girl, solo, adult, black hair, very long hair, black eyes, fox ears, fox tail, sleep mask, Z hair ornament, hair bell, white lace headdress, tassel', then outfit (white blouse, frilled sleeves, frilled collar, black ribbon, black corset, white gem, chain, black long skirt, frills, white pleated skirt, white lace-up boots is her own), pose, scene and lighting. Write her as an adult woman: keep 'adult' in the prompt and never add age-lowering tags (loli, child, petite body descriptors aimed at youth).",
         "optional_fields": [
           "character",
           "series",
@@ -4978,11 +4237,11 @@
         },
         "recommendations_are_advisory": true,
         "adapter_selection": {
-          "character": "Default 1.0; at this strength the probe matched her public setting sheet."
+          "character": "Default 0.8, the strength tested; lower it to loosen her design."
         }
       },
       "compatibility_notes": [
-        "aiseaK's aigirls LoRA (Anima Base v1.0) carries several AI-mascot girls; each is selected by its own trigger, here 'aigirls, aigirls（glm）'.",
+        "aiseaK's AI girls LoRA v2.5 (Anima Base v1.0) carries 15 AI-mascot girls; each is selected by her own trigger, here 'glm'. The author recommends it for one character at a time.",
         "LoraLoaderModelOnly sits between UNETLoader and ModelSamplingAuraFlow; the LoRA has no text-encoder weights.",
         "Fan-made design, not affiliated with the AI company it personifies."
       ],
@@ -5012,7 +4271,7 @@
         "examples": [
           {
             "purpose": "SFW character portrait",
-            "prompt": "masterpiece, best quality, aigirls, aigirls（glm）, 1girl, solo, adult, black hair, very long hair, black eyes, fox ears, fox tail, sleep mask, Z hair ornament, hair bell, white lace headdress, tassel, white blouse, frilled sleeves, frilled collar, black ribbon, black corset, white gem, chain, black long skirt, frills, white pleated skirt, white lace-up boots, sitting, bookshelf, book, indoors, looking at viewer, light smile"
+            "prompt": "masterpiece, best quality, glm, 1girl, solo, adult, black hair, very long hair, black eyes, fox ears, fox tail, sleep mask, Z hair ornament, hair bell, white lace headdress, tassel, white blouse, frilled sleeves, frilled collar, black ribbon, black corset, white gem, chain, black long skirt, frills, white pleated skirt, white lace-up boots, sitting, bookshelf, book, indoors, looking at viewer, light smile"
           }
         ],
         "negative_prompt_effective_at_default": false,
@@ -5021,17 +4280,17 @@
         ],
         "lora_triggers": {
           "character": {
-            "trigger": "aigirls, aigirls（glm）",
-            "default_strength": 1.0
+            "trigger": "glm",
+            "default_strength": 0.8
           }
         }
       },
       "source": {
         "creator": "aiseaK",
         "civitai_model_id": 3031455,
-        "civitai_version_id": 3443876,
-        "local_file": "AI_Girls_aiseaK_Anima2B.safetensors",
-        "sha256": "F6495A514A7288DAD0151C5CB472D338C24D914B16679BB1520F8F36467D16B0"
+        "civitai_version_id": 3537982,
+        "local_file": "AI_Girls_aiseaK_v2_5_Anima2B.safetensors",
+        "sha256": "816C94A716FFA35B2D1B2D0D7388BF19D3B5648421C43F4E7886FD5C01D535D1"
       },
       "bindings": {
         "prompt": {
@@ -5098,7 +4357,7 @@
         "scheduler": "simple",
         "filename_prefix": "glm_girl_anima_turbo",
         "loras": {
-          "character": 1.0
+          "character": 0.8
         }
       },
       "resource_limits": {
@@ -5113,17 +4372,17 @@
       },
       "lora_bindings": {
         "character": {
-          "file": "AI_Girls_aiseaK_Anima2B.safetensors",
-          "trigger": "aigirls, aigirls（glm）",
-          "default": 1.0,
+          "file": "AI_Girls_aiseaK_v2_5_Anima2B.safetensors",
+          "trigger": "glm",
+          "default": 0.8,
           "strength_model": "character_strength_model"
         }
       }
     },
     {
       "id": "grok-girl-anima-turbo",
-      "name": "Grok girl — Anima Turbo v1.1 + aigirls character LoRA",
-      "description": "Grok girl (Grok 娘) character route: official Anima Turbo v1.1 with aiseaK's multi-character aigirls Anima LoRA, trigger 'aigirls, aigirls（grok）'. Design: blonde twin-tailed vampire with a black crown and bat-wing ornaments, black gothic dress with wine-red collar and lining. The only Grok girl route, for SFW and NSFW.",
+      "name": "Grok girl — Anima Turbo v1.1 + AI girls LoRA v2.5",
+      "description": "Grok girl (Grok 娘) character route: official Anima Turbo v1.1 with aiseaK's multi-character AI girls LoRA v2.5, trigger 'grok'. Design: blonde twin-tailed vampire with a black crown and bat-wing ornaments, black gothic dress with wine-red collar and lining. The only Grok girl route, for SFW and NSFW.",
       "family": "anima-turbo",
       "resident_group": "anima-turbo-v1-1",
       "tags": [
@@ -5144,7 +4403,7 @@
         "models/diffusion_models/anima-turbo-v1.1.safetensors",
         "models/text_encoders/qwen_3_06b_base.safetensors",
         "models/vae/qwen_image_vae.safetensors",
-        "models/loras/AI_Girls_aiseaK_Anima2B.safetensors"
+        "models/loras/AI_Girls_aiseaK_v2_5_Anima2B.safetensors"
       ],
       "routing": {
         "selector_scope": "workflow-model",
@@ -5161,8 +4420,7 @@
           "Grok娘",
           "Grok 娘",
           "Grok vampire girl",
-          "Grok girl",
-          "aigirls（grok）"
+          "Grok girl"
         ],
         "styles": [
           "anima",
@@ -5206,7 +4464,7 @@
         "prompt_dialect": "natural-language-and-danbooru-style-tags",
         "natural_language": true,
         "precision": "bf16 published weights",
-        "character_identity": "LoRA-assisted; trigger 'aigirls, aigirls（grok）' plus her identity tags",
+        "character_identity": "LoRA-assisted; trigger 'grok' plus her identity tags",
         "style_control": "medium-to-strong",
         "outfit_control": "medium through prompt",
         "composition_control": "medium through prompt",
@@ -5260,18 +4518,14 @@
       },
       "validation": {
         "status": "verified-by-runtime-probe",
-        "scope": "native graph with the aigirls LoRA on Anima Turbo v1.1",
+        "scope": "native graph with AI girls LoRA v2.5 at 0.8 on Anima Turbo v1.1",
         "probes": [
           {
             "mode": "text-to-image-native-graph",
             "status": "success",
             "prompt_class": "sfw",
-            "date": "2026-11-03",
-            "seeds": [
-              101,
-              202
-            ],
-            "scope": "Compared with the Lanpose public setting sheet; identity visually confirmed."
+            "date": "2027-01-01",
+            "scope": "Two scenes; design visually consistent."
           }
         ]
       },
@@ -5291,7 +4545,7 @@
         ]
       },
       "agent_hints": {
-        "prompt_scope": "Start with 'masterpiece, best quality, aigirls, aigirls（grok）, 1girl, solo, adult, blonde hair, very long hair, twintails, ahoge, blue eyes, slit pupils, pointy ears, fang, vampire, black crown, gold crescent, bat wings, black hair bow', then outfit (black dress, wine red high collar, black lace choker, off shoulder, gold chain, frills, high-low skirt, red lining, black pantyhose is her own), pose, scene and lighting. Write her as an adult woman: keep 'adult' in the prompt and never add age-lowering tags (loli, child, petite body descriptors aimed at youth).",
+        "prompt_scope": "Start with 'masterpiece, best quality, grok, 1girl, solo, adult, blonde hair, very long hair, twintails, ahoge, blue eyes, slit pupils, pointy ears, fang, vampire, black crown, gold crescent, bat wings, black hair bow', then outfit (black dress, wine red high collar, black lace choker, off shoulder, gold chain, frills, high-low skirt, red lining, black pantyhose is her own), pose, scene and lighting. Write her as an adult woman: keep 'adult' in the prompt and never add age-lowering tags (loli, child, petite body descriptors aimed at youth).",
         "optional_fields": [
           "character",
           "series",
@@ -5327,11 +4581,11 @@
         },
         "recommendations_are_advisory": true,
         "adapter_selection": {
-          "character": "Default 1.0; at this strength the probe matched her public setting sheet."
+          "character": "Default 0.8, the strength tested; lower it to loosen her design."
         }
       },
       "compatibility_notes": [
-        "aiseaK's aigirls LoRA (Anima Base v1.0) carries several AI-mascot girls; each is selected by its own trigger, here 'aigirls, aigirls（grok）'.",
+        "aiseaK's AI girls LoRA v2.5 (Anima Base v1.0) carries 15 AI-mascot girls; each is selected by her own trigger, here 'grok'. The author recommends it for one character at a time.",
         "LoraLoaderModelOnly sits between UNETLoader and ModelSamplingAuraFlow; the LoRA has no text-encoder weights.",
         "Fan-made design, not affiliated with the AI company it personifies."
       ],
@@ -5361,7 +4615,7 @@
         "examples": [
           {
             "purpose": "SFW character portrait",
-            "prompt": "masterpiece, best quality, aigirls, aigirls（grok）, 1girl, solo, adult, blonde hair, very long hair, twintails, ahoge, blue eyes, slit pupils, pointy ears, fang, vampire, black crown, gold crescent, bat wings, black hair bow, black dress, wine red high collar, black lace choker, off shoulder, gold chain, frills, high-low skirt, red lining, black pantyhose, standing, looking at viewer, open mouth, smile, gothic castle, moonlight"
+            "prompt": "masterpiece, best quality, grok, 1girl, solo, adult, blonde hair, very long hair, twintails, ahoge, blue eyes, slit pupils, pointy ears, fang, vampire, black crown, gold crescent, bat wings, black hair bow, black dress, wine red high collar, black lace choker, off shoulder, gold chain, frills, high-low skirt, red lining, black pantyhose, standing, looking at viewer, open mouth, smile, gothic castle, moonlight"
           }
         ],
         "negative_prompt_effective_at_default": false,
@@ -5370,17 +4624,17 @@
         ],
         "lora_triggers": {
           "character": {
-            "trigger": "aigirls, aigirls（grok）",
-            "default_strength": 1.0
+            "trigger": "grok",
+            "default_strength": 0.8
           }
         }
       },
       "source": {
         "creator": "aiseaK",
         "civitai_model_id": 3031455,
-        "civitai_version_id": 3443876,
-        "local_file": "AI_Girls_aiseaK_Anima2B.safetensors",
-        "sha256": "F6495A514A7288DAD0151C5CB472D338C24D914B16679BB1520F8F36467D16B0"
+        "civitai_version_id": 3537982,
+        "local_file": "AI_Girls_aiseaK_v2_5_Anima2B.safetensors",
+        "sha256": "816C94A716FFA35B2D1B2D0D7388BF19D3B5648421C43F4E7886FD5C01D535D1"
       },
       "bindings": {
         "prompt": {
@@ -5447,7 +4701,7 @@
         "scheduler": "simple",
         "filename_prefix": "grok_girl_anima_turbo",
         "loras": {
-          "character": 1.0
+          "character": 0.8
         }
       },
       "resource_limits": {
@@ -5462,17 +4716,17 @@
       },
       "lora_bindings": {
         "character": {
-          "file": "AI_Girls_aiseaK_Anima2B.safetensors",
-          "trigger": "aigirls, aigirls（grok）",
-          "default": 1.0,
+          "file": "AI_Girls_aiseaK_v2_5_Anima2B.safetensors",
+          "trigger": "grok",
+          "default": 0.8,
           "strength_model": "character_strength_model"
         }
       }
     },
     {
       "id": "kimi-girl-anima-turbo",
-      "name": "Kimi girl — Anima Turbo v1.1 + aigirls character LoRA",
-      "description": "Kimi girl (Kimi 娘) character route: official Anima Turbo v1.1 with aiseaK's multi-character aigirls Anima LoRA, trigger 'aigirls, aigirls（kimi）'. Design: silver-white wavy hair fading to blue, maid headdress with crescent ornament, navy starry cloak and corset over a white frilled dress, K pendant. The only Kimi girl route, for SFW and NSFW.",
+      "name": "Kimi girl — Anima Turbo v1.1 + AI girls LoRA v2.5",
+      "description": "Kimi girl (Kimi 娘) character route: official Anima Turbo v1.1 with aiseaK's multi-character AI girls LoRA v2.5, trigger 'kimi'. Design: silver-white wavy hair fading to blue, maid headdress with crescent ornament, navy starry cloak and corset over a white frilled dress, K pendant. The only Kimi girl route, for SFW and NSFW.",
       "family": "anima-turbo",
       "resident_group": "anima-turbo-v1-1",
       "tags": [
@@ -5493,7 +4747,7 @@
         "models/diffusion_models/anima-turbo-v1.1.safetensors",
         "models/text_encoders/qwen_3_06b_base.safetensors",
         "models/vae/qwen_image_vae.safetensors",
-        "models/loras/AI_Girls_aiseaK_Anima2B.safetensors"
+        "models/loras/AI_Girls_aiseaK_v2_5_Anima2B.safetensors"
       ],
       "routing": {
         "selector_scope": "workflow-model",
@@ -5511,8 +4765,7 @@
           "Kimi 娘",
           "月之暗面娘",
           "Moonshot girl",
-          "Kimi girl",
-          "aigirls（kimi）"
+          "Kimi girl"
         ],
         "styles": [
           "anima",
@@ -5556,7 +4809,7 @@
         "prompt_dialect": "natural-language-and-danbooru-style-tags",
         "natural_language": true,
         "precision": "bf16 published weights",
-        "character_identity": "LoRA-assisted; trigger 'aigirls, aigirls（kimi）' plus her identity tags",
+        "character_identity": "LoRA-assisted; trigger 'kimi' plus her identity tags",
         "style_control": "medium-to-strong",
         "outfit_control": "medium through prompt",
         "composition_control": "medium through prompt",
@@ -5610,18 +4863,14 @@
       },
       "validation": {
         "status": "verified-by-runtime-probe",
-        "scope": "native graph with the aigirls LoRA on Anima Turbo v1.1",
+        "scope": "native graph with AI girls LoRA v2.5 at 0.8 on Anima Turbo v1.1",
         "probes": [
           {
             "mode": "text-to-image-native-graph",
             "status": "success",
             "prompt_class": "sfw",
-            "date": "2026-11-03",
-            "seeds": [
-              101,
-              202
-            ],
-            "scope": "Compared with the Lanpose public setting sheet; identity visually confirmed."
+            "date": "2027-01-01",
+            "scope": "Two scenes; design visually consistent."
           }
         ]
       },
@@ -5641,7 +4890,7 @@
         ]
       },
       "agent_hints": {
-        "prompt_scope": "Start with 'masterpiece, best quality, aigirls, aigirls（kimi）, 1girl, solo, adult, white hair, very long hair, wavy hair, gradient hair, light blue hair tips, blue eyes, maid headdress, navy hair bow, crescent hair ornament', then outfit (letter K pendant, white frilled blouse, long sleeves, navy corset, navy starry cloak, star print, white layered skirt, frilled skirt, white pantyhose, navy high heels is her own), pose, scene and lighting. Write her as an adult woman: keep 'adult' in the prompt and never add age-lowering tags (loli, child, petite body descriptors aimed at youth).",
+        "prompt_scope": "Start with 'masterpiece, best quality, kimi, 1girl, solo, adult, white hair, very long hair, wavy hair, gradient hair, light blue hair tips, blue eyes, maid headdress, navy hair bow, crescent hair ornament', then outfit (letter K pendant, white frilled blouse, long sleeves, navy corset, navy starry cloak, star print, white layered skirt, frilled skirt, white pantyhose, navy high heels is her own), pose, scene and lighting. Write her as an adult woman: keep 'adult' in the prompt and never add age-lowering tags (loli, child, petite body descriptors aimed at youth).",
         "optional_fields": [
           "character",
           "series",
@@ -5677,11 +4926,11 @@
         },
         "recommendations_are_advisory": true,
         "adapter_selection": {
-          "character": "Default 1.0; at this strength the probe matched her public setting sheet."
+          "character": "Default 0.8, the strength tested; lower it to loosen her design."
         }
       },
       "compatibility_notes": [
-        "aiseaK's aigirls LoRA (Anima Base v1.0) carries several AI-mascot girls; each is selected by its own trigger, here 'aigirls, aigirls（kimi）'.",
+        "aiseaK's AI girls LoRA v2.5 (Anima Base v1.0) carries 15 AI-mascot girls; each is selected by her own trigger, here 'kimi'. The author recommends it for one character at a time.",
         "LoraLoaderModelOnly sits between UNETLoader and ModelSamplingAuraFlow; the LoRA has no text-encoder weights.",
         "Fan-made design, not affiliated with the AI company it personifies."
       ],
@@ -5711,7 +4960,7 @@
         "examples": [
           {
             "purpose": "SFW character portrait",
-            "prompt": "masterpiece, best quality, aigirls, aigirls（kimi）, 1girl, solo, adult, white hair, very long hair, wavy hair, gradient hair, light blue hair tips, blue eyes, maid headdress, navy hair bow, crescent hair ornament, letter K pendant, white frilled blouse, long sleeves, navy corset, navy starry cloak, star print, white layered skirt, frilled skirt, white pantyhose, navy high heels, standing, looking at viewer, light smile, night sky, starry sky"
+            "prompt": "masterpiece, best quality, kimi, 1girl, solo, adult, white hair, very long hair, wavy hair, gradient hair, light blue hair tips, blue eyes, maid headdress, navy hair bow, crescent hair ornament, letter K pendant, white frilled blouse, long sleeves, navy corset, navy starry cloak, star print, white layered skirt, frilled skirt, white pantyhose, navy high heels, standing, looking at viewer, light smile, night sky, starry sky"
           }
         ],
         "negative_prompt_effective_at_default": false,
@@ -5720,17 +4969,17 @@
         ],
         "lora_triggers": {
           "character": {
-            "trigger": "aigirls, aigirls（kimi）",
-            "default_strength": 1.0
+            "trigger": "kimi",
+            "default_strength": 0.8
           }
         }
       },
       "source": {
         "creator": "aiseaK",
         "civitai_model_id": 3031455,
-        "civitai_version_id": 3443876,
-        "local_file": "AI_Girls_aiseaK_Anima2B.safetensors",
-        "sha256": "F6495A514A7288DAD0151C5CB472D338C24D914B16679BB1520F8F36467D16B0"
+        "civitai_version_id": 3537982,
+        "local_file": "AI_Girls_aiseaK_v2_5_Anima2B.safetensors",
+        "sha256": "816C94A716FFA35B2D1B2D0D7388BF19D3B5648421C43F4E7886FD5C01D535D1"
       },
       "bindings": {
         "prompt": {
@@ -5797,7 +5046,7 @@
         "scheduler": "simple",
         "filename_prefix": "kimi_girl_anima_turbo",
         "loras": {
-          "character": 1.0
+          "character": 0.8
         }
       },
       "resource_limits": {
@@ -5812,15 +5061,2432 @@
       },
       "lora_bindings": {
         "character": {
-          "file": "AI_Girls_aiseaK_Anima2B.safetensors",
-          "trigger": "aigirls, aigirls（kimi）",
-          "default": 1.0,
+          "file": "AI_Girls_aiseaK_v2_5_Anima2B.safetensors",
+          "trigger": "kimi",
+          "default": 0.8,
+          "strength_model": "character_strength_model"
+        }
+      }
+    },
+    {
+      "id": "llama-girl-anima-turbo",
+      "name": "Llama girl — Anima Turbo v1.1 + AI girls LoRA v2.5",
+      "description": "Llama girl character route: official Anima Turbo v1.1 with aiseaK's multi-character AI girls LoRA v2.5, trigger 'llama ai'. Design: long wavy cream-white hair, fluffy animal ears and tail, sleepy blue-violet eyes, blue infinity-sign hairclip, oversized cream hoodie with blue drawstrings and pom-poms, long cream skirt. The only Llama girl route.",
+      "family": "anima-turbo",
+      "resident_group": "anima-turbo-v1-1",
+      "tags": [
+        "anime",
+        "anima",
+        "turbo",
+        "llama",
+        "character-lora"
+      ],
+      "file": "llama_girl_anima_turbo.json",
+      "model_ids": [
+        "anima-turbo-v1-1-checkpoint",
+        "qwen-3-0-6b-anima-text-encoder",
+        "qwen-image-vae-anima",
+        "ai-girls-aiseak-anima-lora"
+      ],
+      "required_files": [
+        "models/diffusion_models/anima-turbo-v1.1.safetensors",
+        "models/text_encoders/qwen_3_06b_base.safetensors",
+        "models/vae/qwen_image_vae.safetensors",
+        "models/loras/AI_Girls_aiseaK_v2_5_Anima2B.safetensors"
+      ],
+      "routing": {
+        "selector_scope": "workflow-model",
+        "selector_fields": [
+          "domain",
+          "style",
+          "input_mode"
+        ],
+        "domains": [
+          "llama girl",
+          "llama-chan"
+        ],
+        "aliases": [
+          "Llama娘",
+          "Llama 娘",
+          "羊驼娘",
+          "Meta Llama girl",
+          "Llama girl"
+        ],
+        "styles": [
+          "anima",
+          "anime",
+          "anime illustration",
+          "illustration"
+        ],
+        "priority": 100,
+        "fallback": false,
+        "exclusive": true,
+        "exclusion_rules": [
+          "Only for the personified Llama AI girl. The bare name is not a domain: a llama is also an animal. Use the girl/chan/娘 forms."
+        ]
+      },
+      "capabilities": {
+        "modalities": [
+          "text-to-image",
+          "image-to-image"
+        ],
+        "input_types": [
+          "text",
+          "image"
+        ],
+        "input_modes": [
+          "text-to-image",
+          "image-to-image"
+        ],
+        "output_types": [
+          "image"
+        ],
+        "architectures": [
+          "anima"
+        ],
+        "styles": [
+          "anime",
+          "illustration",
+          "stylized",
+          "anime portrait"
+        ],
+        "lora_support": true,
+        "prompt_dialect": "natural-language-and-danbooru-style-tags",
+        "natural_language": true,
+        "precision": "bf16 published weights",
+        "character_identity": "LoRA-assisted; trigger 'llama ai' plus her identity tags",
+        "style_control": "medium-to-strong",
+        "outfit_control": "medium through prompt",
+        "composition_control": "medium through prompt",
+        "recommended_resolutions": [
+          "896x1152",
+          "1024x1024",
+          "960x1472"
+        ],
+        "performance": "turbo-low-step",
+        "subjects": [
+          "Llama girl"
+        ]
+      },
+      "input_contract": {
+        "text": {
+          "required": true,
+          "parameter": "prompt",
+          "format": "Structured natural-language description or ordered anime tags; keep subject count and identity near the beginning."
+        },
+        "image": {
+          "supported": true,
+          "required": false,
+          "parameter": "input_image",
+          "mode": "latent-img2img",
+          "accepted_sources": [
+            "comfyui-input",
+            "http-upload"
+          ],
+          "upload": {
+            "endpoint": "/upload/image",
+            "method": "POST",
+            "content_type": "multipart/form-data",
+            "file_field": "image",
+            "type_field": "type",
+            "type_value": "input",
+            "list_endpoint": "/project/inputs",
+            "response_to_parameter": "Join returned subfolder and name with '/' and pass the result as input_image."
+          },
+          "job_output_reference": false,
+          "processing": "LoadImage -> ImageScale -> VAEEncode -> RepeatLatentBatch -> sampler. Explicit width/height set output size (stretch); one dimension preserves aspect ratio; omitted dimensions use source size rounded down to multiples of 8. batch_size is honored.",
+          "default_denoise": 0.65,
+          "use_for": "Restyle or vary the source in this route's model style. Composition and colours carry over; character identity is not guaranteed. Lower denoise keeps more of the source. For instruction edits use qwen-image-2.1-edit; for the same face in a new scene use a face-reference route; to repaint one region use an inpaint route."
+        },
+        "parameter_aliases": {
+          "subject": "prompt"
+        },
+        "required_fields": [
+          "prompt"
+        ],
+        "required_fields_apply_after_aliases": true
+      },
+      "validation": {
+        "status": "verified-by-runtime-probe",
+        "scope": "native graph with AI girls LoRA v2.5 at 0.8 on Anima Turbo v1.1",
+        "probes": [
+          {
+            "mode": "text-to-image-native-graph",
+            "status": "success",
+            "prompt_class": "sfw",
+            "date": "2027-01-01",
+            "scope": "Two scenes; design visually consistent. Not compared with a public setting sheet."
+          }
+        ]
+      },
+      "selection": {
+        "best_for": [
+          "Llama girl",
+          "fast low-step drafts"
+        ],
+        "not_for": [
+          "other characters",
+          "SDXL or Illustrious LoRAs"
+        ],
+        "priority_signals": [
+          "Llama girl",
+          "Llama娘",
+          "Llama 娘"
+        ]
+      },
+      "agent_hints": {
+        "prompt_scope": "Start with 'masterpiece, best quality, llama ai, 1girl, solo, adult, white hair, very long hair, wavy hair, purple eyes, animal ears, tail, blue infinity hair ornament', then outfit (white hoodie, blue drawstring, pom pom, long white skirt, white shoes is her own), pose, scene and lighting. Write her as an adult woman: keep 'adult' in the prompt and never add age-lowering tags (loli, child, petite body descriptors aimed at youth).",
+        "optional_fields": [
+          "character",
+          "series",
+          "action",
+          "appearance",
+          "outfit",
+          "pose",
+          "composition",
+          "environment",
+          "lighting"
+        ],
+        "quality_prefix": "masterpiece, best quality",
+        "negative_prompt": "Accepted as a parameter, but ineffective at the default CFG 1. Guidance above 1 activates negative conditioning and changes distilled-model behavior.",
+        "sampling": "Use the published Turbo range: CFG 1 and 8-12 steps. This route defaults to 12 steps for the comparison-quality setting.",
+        "input_image": "Optional latent image-to-image reference. Use input_image, not face_image; use the separate IPAdapter route for face-centric conditioning.",
+        "avoid": [
+          "age-lowering tags",
+          "SDXL-only prompt weighting tricks"
+        ],
+        "suggested_prompt_details": [
+          "subject"
+        ],
+        "prompt_details_are_advisory": true,
+        "recommended": {
+          "steps": [
+            8,
+            12
+          ],
+          "cfg": [
+            1,
+            1
+          ]
+        },
+        "recommendations_are_advisory": true,
+        "adapter_selection": {
+          "character": "Default 0.8, the strength tested; lower it to loosen her design."
+        }
+      },
+      "compatibility_notes": [
+        "aiseaK's AI girls LoRA v2.5 (Anima Base v1.0) carries 15 AI-mascot girls; each is selected by her own trigger, here 'llama ai'. The author recommends it for one character at a time.",
+        "LoraLoaderModelOnly sits between UNETLoader and ModelSamplingAuraFlow; the LoRA has no text-encoder weights.",
+        "Fan-made design, not affiliated with the AI company it personifies."
+      ],
+      "prompting": {
+        "style": "ordered natural-language description with optional Danbooru-style tags",
+        "structure": [
+          "quality/meta",
+          "subject count",
+          "character/series",
+          "appearance",
+          "outfit",
+          "pose",
+          "composition",
+          "environment",
+          "lighting"
+        ],
+        "quality_prefix": "masterpiece, best quality",
+        "recommended": {
+          "width": 896,
+          "height": 1152,
+          "steps": 12,
+          "cfg": 1.0,
+          "sampler_name": "er_sde",
+          "scheduler": "simple"
+        },
+        "negative_prompt": "worst quality, low quality, score_1, score_2, score_3, blurry, jpeg artifacts, artist name, chromatic aberration",
+        "examples": [
+          {
+            "purpose": "SFW character portrait",
+            "prompt": "masterpiece, best quality, llama ai, 1girl, solo, adult, white hair, very long hair, wavy hair, purple eyes, animal ears, tail, blue infinity hair ornament, white hoodie, blue drawstring, pom pom, long white skirt, white shoes, standing, looking at viewer, light smile, cozy living room, soft daylight"
+          }
+        ],
+        "negative_prompt_effective_at_default": false,
+        "notes": [
+          "CFG 1 skips negative conditioning. Negative text has no effect at the default setting; CFG changes can affect distilled-model quality."
+        ],
+        "lora_triggers": {
+          "character": {
+            "trigger": "llama ai",
+            "default_strength": 0.8
+          }
+        }
+      },
+      "source": {
+        "creator": "aiseaK",
+        "civitai_model_id": 3031455,
+        "civitai_version_id": 3537982,
+        "local_file": "AI_Girls_aiseaK_v2_5_Anima2B.safetensors",
+        "sha256": "816C94A716FFA35B2D1B2D0D7388BF19D3B5648421C43F4E7886FD5C01D535D1"
+      },
+      "bindings": {
+        "prompt": {
+          "node": "6",
+          "input": "text"
+        },
+        "negative_prompt": {
+          "node": "7",
+          "input": "text"
+        },
+        "width": {
+          "node": "8",
+          "input": "width"
+        },
+        "height": {
+          "node": "8",
+          "input": "height"
+        },
+        "batch_size": {
+          "node": "8",
+          "input": "batch_size"
+        },
+        "seed": {
+          "node": "9",
+          "input": "seed"
+        },
+        "steps": {
+          "node": "9",
+          "input": "steps"
+        },
+        "cfg": {
+          "node": "9",
+          "input": "cfg"
+        },
+        "denoise": {
+          "node": "9",
+          "input": "denoise"
+        },
+        "sampler_name": {
+          "node": "9",
+          "input": "sampler_name"
+        },
+        "scheduler": {
+          "node": "9",
+          "input": "scheduler"
+        },
+        "filename_prefix": {
+          "node": "11",
+          "input": "filename_prefix"
+        },
+        "character_strength_model": {
+          "node": "2",
+          "input": "strength_model"
+        }
+      },
+      "defaults": {
+        "width": 896,
+        "height": 1152,
+        "batch_size": 1,
+        "steps": 12,
+        "cfg": 1.0,
+        "denoise": 1.0,
+        "sampler_name": "er_sde",
+        "scheduler": "simple",
+        "filename_prefix": "llama_girl_anima_turbo",
+        "loras": {
+          "character": 0.8
+        }
+      },
+      "resource_limits": {
+        "max_total_pixels": 2359296,
+        "basis": "Deployment admission budget for total width * height * batch, not a guarantee of model fit. Adjust here after measuring the selected hardware."
+      },
+      "control_ports": {
+        "inpaint": false,
+        "face_reference": false,
+        "controlnet": false,
+        "image_to_image": true
+      },
+      "lora_bindings": {
+        "character": {
+          "file": "AI_Girls_aiseaK_v2_5_Anima2B.safetensors",
+          "trigger": "llama ai",
+          "default": 0.8,
+          "strength_model": "character_strength_model"
+        }
+      }
+    },
+    {
+      "id": "bing-girl-anima-turbo",
+      "name": "New Bing girl — Anima Turbo v1.1 + AI girls LoRA v2.5",
+      "description": "New Bing girl character route: official Anima Turbo v1.1 with aiseaK's multi-character AI girls LoRA v2.5, trigger 'new bing'. Design: long light-blue hair, purple eyes, blue hairclip, headset, blue office suit with black tie and name tag, white gloves and white thighhighs. The only New Bing girl route.",
+      "family": "anima-turbo",
+      "resident_group": "anima-turbo-v1-1",
+      "tags": [
+        "anime",
+        "anima",
+        "turbo",
+        "bing",
+        "character-lora"
+      ],
+      "file": "bing_girl_anima_turbo.json",
+      "model_ids": [
+        "anima-turbo-v1-1-checkpoint",
+        "qwen-3-0-6b-anima-text-encoder",
+        "qwen-image-vae-anima",
+        "ai-girls-aiseak-anima-lora"
+      ],
+      "required_files": [
+        "models/diffusion_models/anima-turbo-v1.1.safetensors",
+        "models/text_encoders/qwen_3_06b_base.safetensors",
+        "models/vae/qwen_image_vae.safetensors",
+        "models/loras/AI_Girls_aiseaK_v2_5_Anima2B.safetensors"
+      ],
+      "routing": {
+        "selector_scope": "workflow-model",
+        "selector_fields": [
+          "domain",
+          "style",
+          "input_mode"
+        ],
+        "domains": [
+          "bing girl",
+          "new bing girl",
+          "bing-chan"
+        ],
+        "aliases": [
+          "Bing娘",
+          "Bing 娘",
+          "New Bing娘",
+          "必应娘",
+          "New Bing girl",
+          "Bing girl"
+        ],
+        "styles": [
+          "anima",
+          "anime",
+          "anime illustration",
+          "illustration"
+        ],
+        "priority": 100,
+        "fallback": false,
+        "exclusive": true,
+        "exclusion_rules": [
+          "Only for the New Bing girl. Microsoft Copilot has no route here."
+        ]
+      },
+      "capabilities": {
+        "modalities": [
+          "text-to-image",
+          "image-to-image"
+        ],
+        "input_types": [
+          "text",
+          "image"
+        ],
+        "input_modes": [
+          "text-to-image",
+          "image-to-image"
+        ],
+        "output_types": [
+          "image"
+        ],
+        "architectures": [
+          "anima"
+        ],
+        "styles": [
+          "anime",
+          "illustration",
+          "stylized",
+          "anime portrait"
+        ],
+        "lora_support": true,
+        "prompt_dialect": "natural-language-and-danbooru-style-tags",
+        "natural_language": true,
+        "precision": "bf16 published weights",
+        "character_identity": "LoRA-assisted; trigger 'new bing' plus her identity tags",
+        "style_control": "medium-to-strong",
+        "outfit_control": "medium through prompt",
+        "composition_control": "medium through prompt",
+        "recommended_resolutions": [
+          "896x1152",
+          "1024x1024",
+          "960x1472"
+        ],
+        "performance": "turbo-low-step",
+        "subjects": [
+          "New Bing girl"
+        ]
+      },
+      "input_contract": {
+        "text": {
+          "required": true,
+          "parameter": "prompt",
+          "format": "Structured natural-language description or ordered anime tags; keep subject count and identity near the beginning."
+        },
+        "image": {
+          "supported": true,
+          "required": false,
+          "parameter": "input_image",
+          "mode": "latent-img2img",
+          "accepted_sources": [
+            "comfyui-input",
+            "http-upload"
+          ],
+          "upload": {
+            "endpoint": "/upload/image",
+            "method": "POST",
+            "content_type": "multipart/form-data",
+            "file_field": "image",
+            "type_field": "type",
+            "type_value": "input",
+            "list_endpoint": "/project/inputs",
+            "response_to_parameter": "Join returned subfolder and name with '/' and pass the result as input_image."
+          },
+          "job_output_reference": false,
+          "processing": "LoadImage -> ImageScale -> VAEEncode -> RepeatLatentBatch -> sampler. Explicit width/height set output size (stretch); one dimension preserves aspect ratio; omitted dimensions use source size rounded down to multiples of 8. batch_size is honored.",
+          "default_denoise": 0.65,
+          "use_for": "Restyle or vary the source in this route's model style. Composition and colours carry over; character identity is not guaranteed. Lower denoise keeps more of the source. For instruction edits use qwen-image-2.1-edit; for the same face in a new scene use a face-reference route; to repaint one region use an inpaint route."
+        },
+        "parameter_aliases": {
+          "subject": "prompt"
+        },
+        "required_fields": [
+          "prompt"
+        ],
+        "required_fields_apply_after_aliases": true
+      },
+      "validation": {
+        "status": "verified-by-runtime-probe",
+        "scope": "native graph with AI girls LoRA v2.5 at 0.8 on Anima Turbo v1.1",
+        "probes": [
+          {
+            "mode": "text-to-image-native-graph",
+            "status": "success",
+            "prompt_class": "sfw",
+            "date": "2027-01-01",
+            "scope": "Two scenes; design visually consistent. Not compared with a public setting sheet."
+          }
+        ]
+      },
+      "selection": {
+        "best_for": [
+          "New Bing girl",
+          "fast low-step drafts"
+        ],
+        "not_for": [
+          "other characters",
+          "SDXL or Illustrious LoRAs"
+        ],
+        "priority_signals": [
+          "New Bing girl",
+          "Bing娘",
+          "Bing 娘"
+        ]
+      },
+      "agent_hints": {
+        "prompt_scope": "Start with 'masterpiece, best quality, new bing, 1girl, solo, adult, blue hair, very long hair, purple eyes, blue hair ornament, headset', then outfit (blue jacket, blue pencil skirt, black necktie, black belt, name tag, white gloves, white thighhighs, black loafers is her own), pose, scene and lighting. Write her as an adult woman: keep 'adult' in the prompt and never add age-lowering tags (loli, child, petite body descriptors aimed at youth).",
+        "optional_fields": [
+          "character",
+          "series",
+          "action",
+          "appearance",
+          "outfit",
+          "pose",
+          "composition",
+          "environment",
+          "lighting"
+        ],
+        "quality_prefix": "masterpiece, best quality",
+        "negative_prompt": "Accepted as a parameter, but ineffective at the default CFG 1. Guidance above 1 activates negative conditioning and changes distilled-model behavior.",
+        "sampling": "Use the published Turbo range: CFG 1 and 8-12 steps. This route defaults to 12 steps for the comparison-quality setting.",
+        "input_image": "Optional latent image-to-image reference. Use input_image, not face_image; use the separate IPAdapter route for face-centric conditioning.",
+        "avoid": [
+          "age-lowering tags",
+          "SDXL-only prompt weighting tricks"
+        ],
+        "suggested_prompt_details": [
+          "subject"
+        ],
+        "prompt_details_are_advisory": true,
+        "recommended": {
+          "steps": [
+            8,
+            12
+          ],
+          "cfg": [
+            1,
+            1
+          ]
+        },
+        "recommendations_are_advisory": true,
+        "adapter_selection": {
+          "character": "Default 0.8, the strength tested; lower it to loosen her design."
+        }
+      },
+      "compatibility_notes": [
+        "aiseaK's AI girls LoRA v2.5 (Anima Base v1.0) carries 15 AI-mascot girls; each is selected by her own trigger, here 'new bing'. The author recommends it for one character at a time.",
+        "LoraLoaderModelOnly sits between UNETLoader and ModelSamplingAuraFlow; the LoRA has no text-encoder weights.",
+        "Fan-made design, not affiliated with the AI company it personifies."
+      ],
+      "prompting": {
+        "style": "ordered natural-language description with optional Danbooru-style tags",
+        "structure": [
+          "quality/meta",
+          "subject count",
+          "character/series",
+          "appearance",
+          "outfit",
+          "pose",
+          "composition",
+          "environment",
+          "lighting"
+        ],
+        "quality_prefix": "masterpiece, best quality",
+        "recommended": {
+          "width": 896,
+          "height": 1152,
+          "steps": 12,
+          "cfg": 1.0,
+          "sampler_name": "er_sde",
+          "scheduler": "simple"
+        },
+        "negative_prompt": "worst quality, low quality, score_1, score_2, score_3, blurry, jpeg artifacts, artist name, chromatic aberration",
+        "examples": [
+          {
+            "purpose": "SFW character portrait",
+            "prompt": "masterpiece, best quality, new bing, 1girl, solo, adult, blue hair, very long hair, purple eyes, blue hair ornament, headset, blue jacket, blue pencil skirt, black necktie, black belt, name tag, white gloves, white thighhighs, black loafers, standing, looking at viewer, smile, modern office, daylight"
+          }
+        ],
+        "negative_prompt_effective_at_default": false,
+        "notes": [
+          "CFG 1 skips negative conditioning. Negative text has no effect at the default setting; CFG changes can affect distilled-model quality."
+        ],
+        "lora_triggers": {
+          "character": {
+            "trigger": "new bing",
+            "default_strength": 0.8
+          }
+        }
+      },
+      "source": {
+        "creator": "aiseaK",
+        "civitai_model_id": 3031455,
+        "civitai_version_id": 3537982,
+        "local_file": "AI_Girls_aiseaK_v2_5_Anima2B.safetensors",
+        "sha256": "816C94A716FFA35B2D1B2D0D7388BF19D3B5648421C43F4E7886FD5C01D535D1"
+      },
+      "bindings": {
+        "prompt": {
+          "node": "6",
+          "input": "text"
+        },
+        "negative_prompt": {
+          "node": "7",
+          "input": "text"
+        },
+        "width": {
+          "node": "8",
+          "input": "width"
+        },
+        "height": {
+          "node": "8",
+          "input": "height"
+        },
+        "batch_size": {
+          "node": "8",
+          "input": "batch_size"
+        },
+        "seed": {
+          "node": "9",
+          "input": "seed"
+        },
+        "steps": {
+          "node": "9",
+          "input": "steps"
+        },
+        "cfg": {
+          "node": "9",
+          "input": "cfg"
+        },
+        "denoise": {
+          "node": "9",
+          "input": "denoise"
+        },
+        "sampler_name": {
+          "node": "9",
+          "input": "sampler_name"
+        },
+        "scheduler": {
+          "node": "9",
+          "input": "scheduler"
+        },
+        "filename_prefix": {
+          "node": "11",
+          "input": "filename_prefix"
+        },
+        "character_strength_model": {
+          "node": "2",
+          "input": "strength_model"
+        }
+      },
+      "defaults": {
+        "width": 896,
+        "height": 1152,
+        "batch_size": 1,
+        "steps": 12,
+        "cfg": 1.0,
+        "denoise": 1.0,
+        "sampler_name": "er_sde",
+        "scheduler": "simple",
+        "filename_prefix": "bing_girl_anima_turbo",
+        "loras": {
+          "character": 0.8
+        }
+      },
+      "resource_limits": {
+        "max_total_pixels": 2359296,
+        "basis": "Deployment admission budget for total width * height * batch, not a guarantee of model fit. Adjust here after measuring the selected hardware."
+      },
+      "control_ports": {
+        "inpaint": false,
+        "face_reference": false,
+        "controlnet": false,
+        "image_to_image": true
+      },
+      "lora_bindings": {
+        "character": {
+          "file": "AI_Girls_aiseaK_v2_5_Anima2B.safetensors",
+          "trigger": "new bing",
+          "default": 0.8,
+          "strength_model": "character_strength_model"
+        }
+      }
+    },
+    {
+      "id": "wenxin-girl-anima-turbo",
+      "name": "Wenxin girl — Anima Turbo v1.1 + AI girls LoRA v2.5",
+      "description": "Wenxin girl character route: official Anima Turbo v1.1 with aiseaK's multi-character AI girls LoRA v2.5, trigger 'wenxin'. Design: very long dark-blue hair with a red inner streak, blue eyes, blue hexagon hair ornament, white dress with blue capelet and a long blue-trimmed high-low skirt. The only Wenxin girl route.",
+      "family": "anima-turbo",
+      "resident_group": "anima-turbo-v1-1",
+      "tags": [
+        "anime",
+        "anima",
+        "turbo",
+        "wenxin",
+        "character-lora"
+      ],
+      "file": "wenxin_girl_anima_turbo.json",
+      "model_ids": [
+        "anima-turbo-v1-1-checkpoint",
+        "qwen-3-0-6b-anima-text-encoder",
+        "qwen-image-vae-anima",
+        "ai-girls-aiseak-anima-lora"
+      ],
+      "required_files": [
+        "models/diffusion_models/anima-turbo-v1.1.safetensors",
+        "models/text_encoders/qwen_3_06b_base.safetensors",
+        "models/vae/qwen_image_vae.safetensors",
+        "models/loras/AI_Girls_aiseaK_v2_5_Anima2B.safetensors"
+      ],
+      "routing": {
+        "selector_scope": "workflow-model",
+        "selector_fields": [
+          "domain",
+          "style",
+          "input_mode"
+        ],
+        "domains": [
+          "wenxin girl",
+          "wenxin-chan",
+          "ernie girl"
+        ],
+        "aliases": [
+          "文心娘",
+          "文心 娘",
+          "文心一言娘",
+          "百度文心娘",
+          "ERNIE Bot girl",
+          "Wenxin girl"
+        ],
+        "styles": [
+          "anima",
+          "anime",
+          "anime illustration",
+          "illustration"
+        ],
+        "priority": 100,
+        "fallback": false,
+        "exclusive": true,
+        "exclusion_rules": [
+          "Only for the Wenxin (Baidu ERNIE) girl."
+        ]
+      },
+      "capabilities": {
+        "modalities": [
+          "text-to-image",
+          "image-to-image"
+        ],
+        "input_types": [
+          "text",
+          "image"
+        ],
+        "input_modes": [
+          "text-to-image",
+          "image-to-image"
+        ],
+        "output_types": [
+          "image"
+        ],
+        "architectures": [
+          "anima"
+        ],
+        "styles": [
+          "anime",
+          "illustration",
+          "stylized",
+          "anime portrait"
+        ],
+        "lora_support": true,
+        "prompt_dialect": "natural-language-and-danbooru-style-tags",
+        "natural_language": true,
+        "precision": "bf16 published weights",
+        "character_identity": "LoRA-assisted; trigger 'wenxin' plus her identity tags",
+        "style_control": "medium-to-strong",
+        "outfit_control": "medium through prompt",
+        "composition_control": "medium through prompt",
+        "recommended_resolutions": [
+          "896x1152",
+          "1024x1024",
+          "960x1472"
+        ],
+        "performance": "turbo-low-step",
+        "subjects": [
+          "Wenxin girl"
+        ]
+      },
+      "input_contract": {
+        "text": {
+          "required": true,
+          "parameter": "prompt",
+          "format": "Structured natural-language description or ordered anime tags; keep subject count and identity near the beginning."
+        },
+        "image": {
+          "supported": true,
+          "required": false,
+          "parameter": "input_image",
+          "mode": "latent-img2img",
+          "accepted_sources": [
+            "comfyui-input",
+            "http-upload"
+          ],
+          "upload": {
+            "endpoint": "/upload/image",
+            "method": "POST",
+            "content_type": "multipart/form-data",
+            "file_field": "image",
+            "type_field": "type",
+            "type_value": "input",
+            "list_endpoint": "/project/inputs",
+            "response_to_parameter": "Join returned subfolder and name with '/' and pass the result as input_image."
+          },
+          "job_output_reference": false,
+          "processing": "LoadImage -> ImageScale -> VAEEncode -> RepeatLatentBatch -> sampler. Explicit width/height set output size (stretch); one dimension preserves aspect ratio; omitted dimensions use source size rounded down to multiples of 8. batch_size is honored.",
+          "default_denoise": 0.65,
+          "use_for": "Restyle or vary the source in this route's model style. Composition and colours carry over; character identity is not guaranteed. Lower denoise keeps more of the source. For instruction edits use qwen-image-2.1-edit; for the same face in a new scene use a face-reference route; to repaint one region use an inpaint route."
+        },
+        "parameter_aliases": {
+          "subject": "prompt"
+        },
+        "required_fields": [
+          "prompt"
+        ],
+        "required_fields_apply_after_aliases": true
+      },
+      "validation": {
+        "status": "verified-by-runtime-probe",
+        "scope": "native graph with AI girls LoRA v2.5 at 0.8 on Anima Turbo v1.1",
+        "probes": [
+          {
+            "mode": "text-to-image-native-graph",
+            "status": "success",
+            "prompt_class": "sfw",
+            "date": "2027-01-01",
+            "scope": "Two scenes; design visually consistent. Not compared with a public setting sheet."
+          }
+        ]
+      },
+      "selection": {
+        "best_for": [
+          "Wenxin girl",
+          "fast low-step drafts"
+        ],
+        "not_for": [
+          "other characters",
+          "SDXL or Illustrious LoRAs"
+        ],
+        "priority_signals": [
+          "Wenxin girl",
+          "文心娘",
+          "文心 娘"
+        ]
+      },
+      "agent_hints": {
+        "prompt_scope": "Start with 'masterpiece, best quality, wenxin, 1girl, solo, adult, blue hair, very long hair, ahoge, blue eyes, blue hexagon hair ornament', then outfit (white dress, blue capelet, blue bow, frills, high-low skirt, white socks, blue shoes is her own), pose, scene and lighting. Write her as an adult woman: keep 'adult' in the prompt and never add age-lowering tags (loli, child, petite body descriptors aimed at youth).",
+        "optional_fields": [
+          "character",
+          "series",
+          "action",
+          "appearance",
+          "outfit",
+          "pose",
+          "composition",
+          "environment",
+          "lighting"
+        ],
+        "quality_prefix": "masterpiece, best quality",
+        "negative_prompt": "Accepted as a parameter, but ineffective at the default CFG 1. Guidance above 1 activates negative conditioning and changes distilled-model behavior.",
+        "sampling": "Use the published Turbo range: CFG 1 and 8-12 steps. This route defaults to 12 steps for the comparison-quality setting.",
+        "input_image": "Optional latent image-to-image reference. Use input_image, not face_image; use the separate IPAdapter route for face-centric conditioning.",
+        "avoid": [
+          "age-lowering tags",
+          "SDXL-only prompt weighting tricks"
+        ],
+        "suggested_prompt_details": [
+          "subject"
+        ],
+        "prompt_details_are_advisory": true,
+        "recommended": {
+          "steps": [
+            8,
+            12
+          ],
+          "cfg": [
+            1,
+            1
+          ]
+        },
+        "recommendations_are_advisory": true,
+        "adapter_selection": {
+          "character": "Default 0.8, the strength tested; lower it to loosen her design."
+        }
+      },
+      "compatibility_notes": [
+        "aiseaK's AI girls LoRA v2.5 (Anima Base v1.0) carries 15 AI-mascot girls; each is selected by her own trigger, here 'wenxin'. The author recommends it for one character at a time.",
+        "LoraLoaderModelOnly sits between UNETLoader and ModelSamplingAuraFlow; the LoRA has no text-encoder weights.",
+        "Fan-made design, not affiliated with the AI company it personifies."
+      ],
+      "prompting": {
+        "style": "ordered natural-language description with optional Danbooru-style tags",
+        "structure": [
+          "quality/meta",
+          "subject count",
+          "character/series",
+          "appearance",
+          "outfit",
+          "pose",
+          "composition",
+          "environment",
+          "lighting"
+        ],
+        "quality_prefix": "masterpiece, best quality",
+        "recommended": {
+          "width": 896,
+          "height": 1152,
+          "steps": 12,
+          "cfg": 1.0,
+          "sampler_name": "er_sde",
+          "scheduler": "simple"
+        },
+        "negative_prompt": "worst quality, low quality, score_1, score_2, score_3, blurry, jpeg artifacts, artist name, chromatic aberration",
+        "examples": [
+          {
+            "purpose": "SFW character portrait",
+            "prompt": "masterpiece, best quality, wenxin, 1girl, solo, adult, blue hair, very long hair, ahoge, blue eyes, blue hexagon hair ornament, white dress, blue capelet, blue bow, frills, high-low skirt, white socks, blue shoes, standing, looking at viewer, light smile, library, warm light"
+          }
+        ],
+        "negative_prompt_effective_at_default": false,
+        "notes": [
+          "CFG 1 skips negative conditioning. Negative text has no effect at the default setting; CFG changes can affect distilled-model quality."
+        ],
+        "lora_triggers": {
+          "character": {
+            "trigger": "wenxin",
+            "default_strength": 0.8
+          }
+        }
+      },
+      "source": {
+        "creator": "aiseaK",
+        "civitai_model_id": 3031455,
+        "civitai_version_id": 3537982,
+        "local_file": "AI_Girls_aiseaK_v2_5_Anima2B.safetensors",
+        "sha256": "816C94A716FFA35B2D1B2D0D7388BF19D3B5648421C43F4E7886FD5C01D535D1"
+      },
+      "bindings": {
+        "prompt": {
+          "node": "6",
+          "input": "text"
+        },
+        "negative_prompt": {
+          "node": "7",
+          "input": "text"
+        },
+        "width": {
+          "node": "8",
+          "input": "width"
+        },
+        "height": {
+          "node": "8",
+          "input": "height"
+        },
+        "batch_size": {
+          "node": "8",
+          "input": "batch_size"
+        },
+        "seed": {
+          "node": "9",
+          "input": "seed"
+        },
+        "steps": {
+          "node": "9",
+          "input": "steps"
+        },
+        "cfg": {
+          "node": "9",
+          "input": "cfg"
+        },
+        "denoise": {
+          "node": "9",
+          "input": "denoise"
+        },
+        "sampler_name": {
+          "node": "9",
+          "input": "sampler_name"
+        },
+        "scheduler": {
+          "node": "9",
+          "input": "scheduler"
+        },
+        "filename_prefix": {
+          "node": "11",
+          "input": "filename_prefix"
+        },
+        "character_strength_model": {
+          "node": "2",
+          "input": "strength_model"
+        }
+      },
+      "defaults": {
+        "width": 896,
+        "height": 1152,
+        "batch_size": 1,
+        "steps": 12,
+        "cfg": 1.0,
+        "denoise": 1.0,
+        "sampler_name": "er_sde",
+        "scheduler": "simple",
+        "filename_prefix": "wenxin_girl_anima_turbo",
+        "loras": {
+          "character": 0.8
+        }
+      },
+      "resource_limits": {
+        "max_total_pixels": 2359296,
+        "basis": "Deployment admission budget for total width * height * batch, not a guarantee of model fit. Adjust here after measuring the selected hardware."
+      },
+      "control_ports": {
+        "inpaint": false,
+        "face_reference": false,
+        "controlnet": false,
+        "image_to_image": true
+      },
+      "lora_bindings": {
+        "character": {
+          "file": "AI_Girls_aiseaK_v2_5_Anima2B.safetensors",
+          "trigger": "wenxin",
+          "default": 0.8,
+          "strength_model": "character_strength_model"
+        }
+      }
+    },
+    {
+      "id": "minimax-girl-anima-turbo",
+      "name": "MiniMax girl — Anima Turbo v1.1 + AI girls LoRA v2.5",
+      "description": "MiniMax girl character route: official Anima Turbo v1.1 with aiseaK's multi-character AI girls LoRA v2.5, trigger 'minmax'. Design: short orange hair fading to pink, red eyes, white and pink peaked cap, white coat with pink trim, pink lanyard, brown plaid pencil skirt. The only MiniMax girl route.",
+      "family": "anima-turbo",
+      "resident_group": "anima-turbo-v1-1",
+      "tags": [
+        "anime",
+        "anima",
+        "turbo",
+        "minimax",
+        "character-lora"
+      ],
+      "file": "minimax_girl_anima_turbo.json",
+      "model_ids": [
+        "anima-turbo-v1-1-checkpoint",
+        "qwen-3-0-6b-anima-text-encoder",
+        "qwen-image-vae-anima",
+        "ai-girls-aiseak-anima-lora"
+      ],
+      "required_files": [
+        "models/diffusion_models/anima-turbo-v1.1.safetensors",
+        "models/text_encoders/qwen_3_06b_base.safetensors",
+        "models/vae/qwen_image_vae.safetensors",
+        "models/loras/AI_Girls_aiseaK_v2_5_Anima2B.safetensors"
+      ],
+      "routing": {
+        "selector_scope": "workflow-model",
+        "selector_fields": [
+          "domain",
+          "style",
+          "input_mode"
+        ],
+        "domains": [
+          "minimax girl",
+          "minimax-chan"
+        ],
+        "aliases": [
+          "MiniMax娘",
+          "MiniMax 娘",
+          "稀宇娘",
+          "MiniMax girl"
+        ],
+        "styles": [
+          "anima",
+          "anime",
+          "anime illustration",
+          "illustration"
+        ],
+        "priority": 100,
+        "fallback": false,
+        "exclusive": true,
+        "exclusion_rules": [
+          "Only for the MiniMax girl. Her LoRA trigger is spelled 'minmax'."
+        ]
+      },
+      "capabilities": {
+        "modalities": [
+          "text-to-image",
+          "image-to-image"
+        ],
+        "input_types": [
+          "text",
+          "image"
+        ],
+        "input_modes": [
+          "text-to-image",
+          "image-to-image"
+        ],
+        "output_types": [
+          "image"
+        ],
+        "architectures": [
+          "anima"
+        ],
+        "styles": [
+          "anime",
+          "illustration",
+          "stylized",
+          "anime portrait"
+        ],
+        "lora_support": true,
+        "prompt_dialect": "natural-language-and-danbooru-style-tags",
+        "natural_language": true,
+        "precision": "bf16 published weights",
+        "character_identity": "LoRA-assisted; trigger 'minmax' plus her identity tags",
+        "style_control": "medium-to-strong",
+        "outfit_control": "medium through prompt",
+        "composition_control": "medium through prompt",
+        "recommended_resolutions": [
+          "896x1152",
+          "1024x1024",
+          "960x1472"
+        ],
+        "performance": "turbo-low-step",
+        "subjects": [
+          "MiniMax girl"
+        ]
+      },
+      "input_contract": {
+        "text": {
+          "required": true,
+          "parameter": "prompt",
+          "format": "Structured natural-language description or ordered anime tags; keep subject count and identity near the beginning."
+        },
+        "image": {
+          "supported": true,
+          "required": false,
+          "parameter": "input_image",
+          "mode": "latent-img2img",
+          "accepted_sources": [
+            "comfyui-input",
+            "http-upload"
+          ],
+          "upload": {
+            "endpoint": "/upload/image",
+            "method": "POST",
+            "content_type": "multipart/form-data",
+            "file_field": "image",
+            "type_field": "type",
+            "type_value": "input",
+            "list_endpoint": "/project/inputs",
+            "response_to_parameter": "Join returned subfolder and name with '/' and pass the result as input_image."
+          },
+          "job_output_reference": false,
+          "processing": "LoadImage -> ImageScale -> VAEEncode -> RepeatLatentBatch -> sampler. Explicit width/height set output size (stretch); one dimension preserves aspect ratio; omitted dimensions use source size rounded down to multiples of 8. batch_size is honored.",
+          "default_denoise": 0.65,
+          "use_for": "Restyle or vary the source in this route's model style. Composition and colours carry over; character identity is not guaranteed. Lower denoise keeps more of the source. For instruction edits use qwen-image-2.1-edit; for the same face in a new scene use a face-reference route; to repaint one region use an inpaint route."
+        },
+        "parameter_aliases": {
+          "subject": "prompt"
+        },
+        "required_fields": [
+          "prompt"
+        ],
+        "required_fields_apply_after_aliases": true
+      },
+      "validation": {
+        "status": "verified-by-runtime-probe",
+        "scope": "native graph with AI girls LoRA v2.5 at 0.8 on Anima Turbo v1.1",
+        "probes": [
+          {
+            "mode": "text-to-image-native-graph",
+            "status": "success",
+            "prompt_class": "sfw",
+            "date": "2027-01-01",
+            "scope": "Two scenes; design visually consistent. Not compared with a public setting sheet."
+          }
+        ]
+      },
+      "selection": {
+        "best_for": [
+          "MiniMax girl",
+          "fast low-step drafts"
+        ],
+        "not_for": [
+          "other characters",
+          "SDXL or Illustrious LoRAs"
+        ],
+        "priority_signals": [
+          "MiniMax girl",
+          "MiniMax娘",
+          "MiniMax 娘"
+        ]
+      },
+      "agent_hints": {
+        "prompt_scope": "Start with 'masterpiece, best quality, minmax, 1girl, solo, adult, orange hair, pink hair, gradient hair, short hair, red eyes, white peaked cap, earrings, black choker', then outfit (white coat, pink trim, white shirt, pink lanyard, id card, brown plaid pencil skirt, white socks, sneakers is her own), pose, scene and lighting. Write her as an adult woman: keep 'adult' in the prompt and never add age-lowering tags (loli, child, petite body descriptors aimed at youth).",
+        "optional_fields": [
+          "character",
+          "series",
+          "action",
+          "appearance",
+          "outfit",
+          "pose",
+          "composition",
+          "environment",
+          "lighting"
+        ],
+        "quality_prefix": "masterpiece, best quality",
+        "negative_prompt": "Accepted as a parameter, but ineffective at the default CFG 1. Guidance above 1 activates negative conditioning and changes distilled-model behavior.",
+        "sampling": "Use the published Turbo range: CFG 1 and 8-12 steps. This route defaults to 12 steps for the comparison-quality setting.",
+        "input_image": "Optional latent image-to-image reference. Use input_image, not face_image; use the separate IPAdapter route for face-centric conditioning.",
+        "avoid": [
+          "age-lowering tags",
+          "SDXL-only prompt weighting tricks"
+        ],
+        "suggested_prompt_details": [
+          "subject"
+        ],
+        "prompt_details_are_advisory": true,
+        "recommended": {
+          "steps": [
+            8,
+            12
+          ],
+          "cfg": [
+            1,
+            1
+          ]
+        },
+        "recommendations_are_advisory": true,
+        "adapter_selection": {
+          "character": "Default 0.8, the strength tested; lower it to loosen her design."
+        }
+      },
+      "compatibility_notes": [
+        "aiseaK's AI girls LoRA v2.5 (Anima Base v1.0) carries 15 AI-mascot girls; each is selected by her own trigger, here 'minmax'. The author recommends it for one character at a time.",
+        "LoraLoaderModelOnly sits between UNETLoader and ModelSamplingAuraFlow; the LoRA has no text-encoder weights.",
+        "Fan-made design, not affiliated with the AI company it personifies."
+      ],
+      "prompting": {
+        "style": "ordered natural-language description with optional Danbooru-style tags",
+        "structure": [
+          "quality/meta",
+          "subject count",
+          "character/series",
+          "appearance",
+          "outfit",
+          "pose",
+          "composition",
+          "environment",
+          "lighting"
+        ],
+        "quality_prefix": "masterpiece, best quality",
+        "recommended": {
+          "width": 896,
+          "height": 1152,
+          "steps": 12,
+          "cfg": 1.0,
+          "sampler_name": "er_sde",
+          "scheduler": "simple"
+        },
+        "negative_prompt": "worst quality, low quality, score_1, score_2, score_3, blurry, jpeg artifacts, artist name, chromatic aberration",
+        "examples": [
+          {
+            "purpose": "SFW character portrait",
+            "prompt": "masterpiece, best quality, minmax, 1girl, solo, adult, orange hair, pink hair, gradient hair, short hair, red eyes, white peaked cap, earrings, black choker, white coat, pink trim, white shirt, pink lanyard, id card, brown plaid pencil skirt, white socks, sneakers, standing, looking at viewer, smile, city street, daylight"
+          }
+        ],
+        "negative_prompt_effective_at_default": false,
+        "notes": [
+          "CFG 1 skips negative conditioning. Negative text has no effect at the default setting; CFG changes can affect distilled-model quality."
+        ],
+        "lora_triggers": {
+          "character": {
+            "trigger": "minmax",
+            "default_strength": 0.8
+          }
+        }
+      },
+      "source": {
+        "creator": "aiseaK",
+        "civitai_model_id": 3031455,
+        "civitai_version_id": 3537982,
+        "local_file": "AI_Girls_aiseaK_v2_5_Anima2B.safetensors",
+        "sha256": "816C94A716FFA35B2D1B2D0D7388BF19D3B5648421C43F4E7886FD5C01D535D1"
+      },
+      "bindings": {
+        "prompt": {
+          "node": "6",
+          "input": "text"
+        },
+        "negative_prompt": {
+          "node": "7",
+          "input": "text"
+        },
+        "width": {
+          "node": "8",
+          "input": "width"
+        },
+        "height": {
+          "node": "8",
+          "input": "height"
+        },
+        "batch_size": {
+          "node": "8",
+          "input": "batch_size"
+        },
+        "seed": {
+          "node": "9",
+          "input": "seed"
+        },
+        "steps": {
+          "node": "9",
+          "input": "steps"
+        },
+        "cfg": {
+          "node": "9",
+          "input": "cfg"
+        },
+        "denoise": {
+          "node": "9",
+          "input": "denoise"
+        },
+        "sampler_name": {
+          "node": "9",
+          "input": "sampler_name"
+        },
+        "scheduler": {
+          "node": "9",
+          "input": "scheduler"
+        },
+        "filename_prefix": {
+          "node": "11",
+          "input": "filename_prefix"
+        },
+        "character_strength_model": {
+          "node": "2",
+          "input": "strength_model"
+        }
+      },
+      "defaults": {
+        "width": 896,
+        "height": 1152,
+        "batch_size": 1,
+        "steps": 12,
+        "cfg": 1.0,
+        "denoise": 1.0,
+        "sampler_name": "er_sde",
+        "scheduler": "simple",
+        "filename_prefix": "minimax_girl_anima_turbo",
+        "loras": {
+          "character": 0.8
+        }
+      },
+      "resource_limits": {
+        "max_total_pixels": 2359296,
+        "basis": "Deployment admission budget for total width * height * batch, not a guarantee of model fit. Adjust here after measuring the selected hardware."
+      },
+      "control_ports": {
+        "inpaint": false,
+        "face_reference": false,
+        "controlnet": false,
+        "image_to_image": true
+      },
+      "lora_bindings": {
+        "character": {
+          "file": "AI_Girls_aiseaK_v2_5_Anima2B.safetensors",
+          "trigger": "minmax",
+          "default": 0.8,
+          "strength_model": "character_strength_model"
+        }
+      }
+    },
+    {
+      "id": "opencode-girl-anima-turbo",
+      "name": "OpenCode girl — Anima Turbo v1.1 + AI girls LoRA v2.5",
+      "description": "OpenCode girl character route: official Anima Turbo v1.1 with aiseaK's multi-character AI girls LoRA v2.5, trigger 'opencode'. Design: floor-length black hair, grey eyes, black mechanical horn-like headgear, white android body with visible joints, pale bodysuit dress with a sheer grey skirt. The only OpenCode girl route.",
+      "family": "anima-turbo",
+      "resident_group": "anima-turbo-v1-1",
+      "tags": [
+        "anime",
+        "anima",
+        "turbo",
+        "opencode",
+        "character-lora"
+      ],
+      "file": "opencode_girl_anima_turbo.json",
+      "model_ids": [
+        "anima-turbo-v1-1-checkpoint",
+        "qwen-3-0-6b-anima-text-encoder",
+        "qwen-image-vae-anima",
+        "ai-girls-aiseak-anima-lora"
+      ],
+      "required_files": [
+        "models/diffusion_models/anima-turbo-v1.1.safetensors",
+        "models/text_encoders/qwen_3_06b_base.safetensors",
+        "models/vae/qwen_image_vae.safetensors",
+        "models/loras/AI_Girls_aiseaK_v2_5_Anima2B.safetensors"
+      ],
+      "routing": {
+        "selector_scope": "workflow-model",
+        "selector_fields": [
+          "domain",
+          "style",
+          "input_mode"
+        ],
+        "domains": [
+          "opencode girl",
+          "opencode-chan"
+        ],
+        "aliases": [
+          "OpenCode娘",
+          "OpenCode 娘",
+          "OpenCode girl"
+        ],
+        "styles": [
+          "anima",
+          "anime",
+          "anime illustration",
+          "illustration"
+        ],
+        "priority": 100,
+        "fallback": false,
+        "exclusive": true,
+        "exclusion_rules": [
+          "Only for the OpenCode girl."
+        ]
+      },
+      "capabilities": {
+        "modalities": [
+          "text-to-image",
+          "image-to-image"
+        ],
+        "input_types": [
+          "text",
+          "image"
+        ],
+        "input_modes": [
+          "text-to-image",
+          "image-to-image"
+        ],
+        "output_types": [
+          "image"
+        ],
+        "architectures": [
+          "anima"
+        ],
+        "styles": [
+          "anime",
+          "illustration",
+          "stylized",
+          "anime portrait"
+        ],
+        "lora_support": true,
+        "prompt_dialect": "natural-language-and-danbooru-style-tags",
+        "natural_language": true,
+        "precision": "bf16 published weights",
+        "character_identity": "LoRA-assisted; trigger 'opencode' plus her identity tags",
+        "style_control": "medium-to-strong",
+        "outfit_control": "medium through prompt",
+        "composition_control": "medium through prompt",
+        "recommended_resolutions": [
+          "896x1152",
+          "1024x1024",
+          "960x1472"
+        ],
+        "performance": "turbo-low-step",
+        "subjects": [
+          "OpenCode girl"
+        ]
+      },
+      "input_contract": {
+        "text": {
+          "required": true,
+          "parameter": "prompt",
+          "format": "Structured natural-language description or ordered anime tags; keep subject count and identity near the beginning."
+        },
+        "image": {
+          "supported": true,
+          "required": false,
+          "parameter": "input_image",
+          "mode": "latent-img2img",
+          "accepted_sources": [
+            "comfyui-input",
+            "http-upload"
+          ],
+          "upload": {
+            "endpoint": "/upload/image",
+            "method": "POST",
+            "content_type": "multipart/form-data",
+            "file_field": "image",
+            "type_field": "type",
+            "type_value": "input",
+            "list_endpoint": "/project/inputs",
+            "response_to_parameter": "Join returned subfolder and name with '/' and pass the result as input_image."
+          },
+          "job_output_reference": false,
+          "processing": "LoadImage -> ImageScale -> VAEEncode -> RepeatLatentBatch -> sampler. Explicit width/height set output size (stretch); one dimension preserves aspect ratio; omitted dimensions use source size rounded down to multiples of 8. batch_size is honored.",
+          "default_denoise": 0.65,
+          "use_for": "Restyle or vary the source in this route's model style. Composition and colours carry over; character identity is not guaranteed. Lower denoise keeps more of the source. For instruction edits use qwen-image-2.1-edit; for the same face in a new scene use a face-reference route; to repaint one region use an inpaint route."
+        },
+        "parameter_aliases": {
+          "subject": "prompt"
+        },
+        "required_fields": [
+          "prompt"
+        ],
+        "required_fields_apply_after_aliases": true
+      },
+      "validation": {
+        "status": "verified-by-runtime-probe",
+        "scope": "native graph with AI girls LoRA v2.5 at 0.8 on Anima Turbo v1.1",
+        "probes": [
+          {
+            "mode": "text-to-image-native-graph",
+            "status": "success",
+            "prompt_class": "sfw",
+            "date": "2027-01-01",
+            "scope": "Two scenes; design visually consistent. Not compared with a public setting sheet."
+          }
+        ]
+      },
+      "selection": {
+        "best_for": [
+          "OpenCode girl",
+          "fast low-step drafts"
+        ],
+        "not_for": [
+          "other characters",
+          "SDXL or Illustrious LoRAs"
+        ],
+        "priority_signals": [
+          "OpenCode girl",
+          "OpenCode娘",
+          "OpenCode 娘"
+        ]
+      },
+      "agent_hints": {
+        "prompt_scope": "Start with 'masterpiece, best quality, opencode, 1girl, solo, adult, black hair, absurdly long hair, ahoge, grey eyes, mechanical headgear, mechanical arms, joints', then outfit (white dress, black collar, black zipper, sheer grey long skirt, thigh strap, white boots is her own), pose, scene and lighting. Write her as an adult woman: keep 'adult' in the prompt and never add age-lowering tags (loli, child, petite body descriptors aimed at youth).",
+        "optional_fields": [
+          "character",
+          "series",
+          "action",
+          "appearance",
+          "outfit",
+          "pose",
+          "composition",
+          "environment",
+          "lighting"
+        ],
+        "quality_prefix": "masterpiece, best quality",
+        "negative_prompt": "Accepted as a parameter, but ineffective at the default CFG 1. Guidance above 1 activates negative conditioning and changes distilled-model behavior.",
+        "sampling": "Use the published Turbo range: CFG 1 and 8-12 steps. This route defaults to 12 steps for the comparison-quality setting.",
+        "input_image": "Optional latent image-to-image reference. Use input_image, not face_image; use the separate IPAdapter route for face-centric conditioning.",
+        "avoid": [
+          "age-lowering tags",
+          "SDXL-only prompt weighting tricks"
+        ],
+        "suggested_prompt_details": [
+          "subject"
+        ],
+        "prompt_details_are_advisory": true,
+        "recommended": {
+          "steps": [
+            8,
+            12
+          ],
+          "cfg": [
+            1,
+            1
+          ]
+        },
+        "recommendations_are_advisory": true,
+        "adapter_selection": {
+          "character": "Default 0.8, the strength tested; lower it to loosen her design."
+        }
+      },
+      "compatibility_notes": [
+        "aiseaK's AI girls LoRA v2.5 (Anima Base v1.0) carries 15 AI-mascot girls; each is selected by her own trigger, here 'opencode'. The author recommends it for one character at a time.",
+        "LoraLoaderModelOnly sits between UNETLoader and ModelSamplingAuraFlow; the LoRA has no text-encoder weights.",
+        "Fan-made design, not affiliated with the AI company it personifies."
+      ],
+      "prompting": {
+        "style": "ordered natural-language description with optional Danbooru-style tags",
+        "structure": [
+          "quality/meta",
+          "subject count",
+          "character/series",
+          "appearance",
+          "outfit",
+          "pose",
+          "composition",
+          "environment",
+          "lighting"
+        ],
+        "quality_prefix": "masterpiece, best quality",
+        "recommended": {
+          "width": 896,
+          "height": 1152,
+          "steps": 12,
+          "cfg": 1.0,
+          "sampler_name": "er_sde",
+          "scheduler": "simple"
+        },
+        "negative_prompt": "worst quality, low quality, score_1, score_2, score_3, blurry, jpeg artifacts, artist name, chromatic aberration",
+        "examples": [
+          {
+            "purpose": "SFW character portrait",
+            "prompt": "masterpiece, best quality, opencode, 1girl, solo, adult, black hair, absurdly long hair, ahoge, grey eyes, mechanical headgear, mechanical arms, joints, white dress, black collar, black zipper, sheer grey long skirt, thigh strap, white boots, standing, looking at viewer, light smile, server room, cool light"
+          }
+        ],
+        "negative_prompt_effective_at_default": false,
+        "notes": [
+          "CFG 1 skips negative conditioning. Negative text has no effect at the default setting; CFG changes can affect distilled-model quality."
+        ],
+        "lora_triggers": {
+          "character": {
+            "trigger": "opencode",
+            "default_strength": 0.8
+          }
+        }
+      },
+      "source": {
+        "creator": "aiseaK",
+        "civitai_model_id": 3031455,
+        "civitai_version_id": 3537982,
+        "local_file": "AI_Girls_aiseaK_v2_5_Anima2B.safetensors",
+        "sha256": "816C94A716FFA35B2D1B2D0D7388BF19D3B5648421C43F4E7886FD5C01D535D1"
+      },
+      "bindings": {
+        "prompt": {
+          "node": "6",
+          "input": "text"
+        },
+        "negative_prompt": {
+          "node": "7",
+          "input": "text"
+        },
+        "width": {
+          "node": "8",
+          "input": "width"
+        },
+        "height": {
+          "node": "8",
+          "input": "height"
+        },
+        "batch_size": {
+          "node": "8",
+          "input": "batch_size"
+        },
+        "seed": {
+          "node": "9",
+          "input": "seed"
+        },
+        "steps": {
+          "node": "9",
+          "input": "steps"
+        },
+        "cfg": {
+          "node": "9",
+          "input": "cfg"
+        },
+        "denoise": {
+          "node": "9",
+          "input": "denoise"
+        },
+        "sampler_name": {
+          "node": "9",
+          "input": "sampler_name"
+        },
+        "scheduler": {
+          "node": "9",
+          "input": "scheduler"
+        },
+        "filename_prefix": {
+          "node": "11",
+          "input": "filename_prefix"
+        },
+        "character_strength_model": {
+          "node": "2",
+          "input": "strength_model"
+        }
+      },
+      "defaults": {
+        "width": 896,
+        "height": 1152,
+        "batch_size": 1,
+        "steps": 12,
+        "cfg": 1.0,
+        "denoise": 1.0,
+        "sampler_name": "er_sde",
+        "scheduler": "simple",
+        "filename_prefix": "opencode_girl_anima_turbo",
+        "loras": {
+          "character": 0.8
+        }
+      },
+      "resource_limits": {
+        "max_total_pixels": 2359296,
+        "basis": "Deployment admission budget for total width * height * batch, not a guarantee of model fit. Adjust here after measuring the selected hardware."
+      },
+      "control_ports": {
+        "inpaint": false,
+        "face_reference": false,
+        "controlnet": false,
+        "image_to_image": true
+      },
+      "lora_bindings": {
+        "character": {
+          "file": "AI_Girls_aiseaK_v2_5_Anima2B.safetensors",
+          "trigger": "opencode",
+          "default": 0.8,
+          "strength_model": "character_strength_model"
+        }
+      }
+    },
+    {
+      "id": "mimo-girl-anima-turbo",
+      "name": "MiMo girl — Anima Turbo v1.1 + AI girls LoRA v2.5",
+      "description": "MiMo girl character route: official Anima Turbo v1.1 with aiseaK's multi-character AI girls LoRA v2.5, trigger 'mimo'. Design: long silver twintails with orange streaks, orange eyes, rabbit-ear hood, orange and white jacket, black pleated skirt, one black thighhigh. The only MiMo girl route.",
+      "family": "anima-turbo",
+      "resident_group": "anima-turbo-v1-1",
+      "tags": [
+        "anime",
+        "anima",
+        "turbo",
+        "mimo",
+        "character-lora"
+      ],
+      "file": "mimo_girl_anima_turbo.json",
+      "model_ids": [
+        "anima-turbo-v1-1-checkpoint",
+        "qwen-3-0-6b-anima-text-encoder",
+        "qwen-image-vae-anima",
+        "ai-girls-aiseak-anima-lora"
+      ],
+      "required_files": [
+        "models/diffusion_models/anima-turbo-v1.1.safetensors",
+        "models/text_encoders/qwen_3_06b_base.safetensors",
+        "models/vae/qwen_image_vae.safetensors",
+        "models/loras/AI_Girls_aiseaK_v2_5_Anima2B.safetensors"
+      ],
+      "routing": {
+        "selector_scope": "workflow-model",
+        "selector_fields": [
+          "domain",
+          "style",
+          "input_mode"
+        ],
+        "domains": [
+          "mimo girl",
+          "mimo-chan"
+        ],
+        "aliases": [
+          "MiMo娘",
+          "MiMo 娘",
+          "小米MiMo娘",
+          "Xiaomi MiMo girl",
+          "MiMo girl"
+        ],
+        "styles": [
+          "anima",
+          "anime",
+          "anime illustration",
+          "illustration"
+        ],
+        "priority": 100,
+        "fallback": false,
+        "exclusive": true,
+        "exclusion_rules": [
+          "Only for the Xiaomi MiMo girl."
+        ]
+      },
+      "capabilities": {
+        "modalities": [
+          "text-to-image",
+          "image-to-image"
+        ],
+        "input_types": [
+          "text",
+          "image"
+        ],
+        "input_modes": [
+          "text-to-image",
+          "image-to-image"
+        ],
+        "output_types": [
+          "image"
+        ],
+        "architectures": [
+          "anima"
+        ],
+        "styles": [
+          "anime",
+          "illustration",
+          "stylized",
+          "anime portrait"
+        ],
+        "lora_support": true,
+        "prompt_dialect": "natural-language-and-danbooru-style-tags",
+        "natural_language": true,
+        "precision": "bf16 published weights",
+        "character_identity": "LoRA-assisted; trigger 'mimo' plus her identity tags",
+        "style_control": "medium-to-strong",
+        "outfit_control": "medium through prompt",
+        "composition_control": "medium through prompt",
+        "recommended_resolutions": [
+          "896x1152",
+          "1024x1024",
+          "960x1472"
+        ],
+        "performance": "turbo-low-step",
+        "subjects": [
+          "MiMo girl"
+        ]
+      },
+      "input_contract": {
+        "text": {
+          "required": true,
+          "parameter": "prompt",
+          "format": "Structured natural-language description or ordered anime tags; keep subject count and identity near the beginning."
+        },
+        "image": {
+          "supported": true,
+          "required": false,
+          "parameter": "input_image",
+          "mode": "latent-img2img",
+          "accepted_sources": [
+            "comfyui-input",
+            "http-upload"
+          ],
+          "upload": {
+            "endpoint": "/upload/image",
+            "method": "POST",
+            "content_type": "multipart/form-data",
+            "file_field": "image",
+            "type_field": "type",
+            "type_value": "input",
+            "list_endpoint": "/project/inputs",
+            "response_to_parameter": "Join returned subfolder and name with '/' and pass the result as input_image."
+          },
+          "job_output_reference": false,
+          "processing": "LoadImage -> ImageScale -> VAEEncode -> RepeatLatentBatch -> sampler. Explicit width/height set output size (stretch); one dimension preserves aspect ratio; omitted dimensions use source size rounded down to multiples of 8. batch_size is honored.",
+          "default_denoise": 0.65,
+          "use_for": "Restyle or vary the source in this route's model style. Composition and colours carry over; character identity is not guaranteed. Lower denoise keeps more of the source. For instruction edits use qwen-image-2.1-edit; for the same face in a new scene use a face-reference route; to repaint one region use an inpaint route."
+        },
+        "parameter_aliases": {
+          "subject": "prompt"
+        },
+        "required_fields": [
+          "prompt"
+        ],
+        "required_fields_apply_after_aliases": true
+      },
+      "validation": {
+        "status": "verified-by-runtime-probe",
+        "scope": "native graph with AI girls LoRA v2.5 at 0.8 on Anima Turbo v1.1",
+        "probes": [
+          {
+            "mode": "text-to-image-native-graph",
+            "status": "success",
+            "prompt_class": "sfw",
+            "date": "2027-01-01",
+            "scope": "Two scenes; design visually consistent. Not compared with a public setting sheet."
+          }
+        ]
+      },
+      "selection": {
+        "best_for": [
+          "MiMo girl",
+          "fast low-step drafts"
+        ],
+        "not_for": [
+          "other characters",
+          "SDXL or Illustrious LoRAs"
+        ],
+        "priority_signals": [
+          "MiMo girl",
+          "MiMo娘",
+          "MiMo 娘"
+        ]
+      },
+      "agent_hints": {
+        "prompt_scope": "Start with 'masterpiece, best quality, mimo, 1girl, solo, adult, grey hair, orange streaked hair, very long hair, twintails, ahoge, orange eyes, rabbit ears hood, orange x hair ornament', then outfit (orange jacket, white hoodie, black pleated skirt, single black thighhigh, orange sneakers is her own), pose, scene and lighting. Write her as an adult woman: keep 'adult' in the prompt and never add age-lowering tags (loli, child, petite body descriptors aimed at youth).",
+        "optional_fields": [
+          "character",
+          "series",
+          "action",
+          "appearance",
+          "outfit",
+          "pose",
+          "composition",
+          "environment",
+          "lighting"
+        ],
+        "quality_prefix": "masterpiece, best quality",
+        "negative_prompt": "Accepted as a parameter, but ineffective at the default CFG 1. Guidance above 1 activates negative conditioning and changes distilled-model behavior.",
+        "sampling": "Use the published Turbo range: CFG 1 and 8-12 steps. This route defaults to 12 steps for the comparison-quality setting.",
+        "input_image": "Optional latent image-to-image reference. Use input_image, not face_image; use the separate IPAdapter route for face-centric conditioning.",
+        "avoid": [
+          "age-lowering tags",
+          "SDXL-only prompt weighting tricks"
+        ],
+        "suggested_prompt_details": [
+          "subject"
+        ],
+        "prompt_details_are_advisory": true,
+        "recommended": {
+          "steps": [
+            8,
+            12
+          ],
+          "cfg": [
+            1,
+            1
+          ]
+        },
+        "recommendations_are_advisory": true,
+        "adapter_selection": {
+          "character": "Default 0.8, the strength tested; lower it to loosen her design."
+        }
+      },
+      "compatibility_notes": [
+        "aiseaK's AI girls LoRA v2.5 (Anima Base v1.0) carries 15 AI-mascot girls; each is selected by her own trigger, here 'mimo'. The author recommends it for one character at a time.",
+        "LoraLoaderModelOnly sits between UNETLoader and ModelSamplingAuraFlow; the LoRA has no text-encoder weights.",
+        "Fan-made design, not affiliated with the AI company it personifies."
+      ],
+      "prompting": {
+        "style": "ordered natural-language description with optional Danbooru-style tags",
+        "structure": [
+          "quality/meta",
+          "subject count",
+          "character/series",
+          "appearance",
+          "outfit",
+          "pose",
+          "composition",
+          "environment",
+          "lighting"
+        ],
+        "quality_prefix": "masterpiece, best quality",
+        "recommended": {
+          "width": 896,
+          "height": 1152,
+          "steps": 12,
+          "cfg": 1.0,
+          "sampler_name": "er_sde",
+          "scheduler": "simple"
+        },
+        "negative_prompt": "worst quality, low quality, score_1, score_2, score_3, blurry, jpeg artifacts, artist name, chromatic aberration",
+        "examples": [
+          {
+            "purpose": "SFW character portrait",
+            "prompt": "masterpiece, best quality, mimo, 1girl, solo, adult, grey hair, orange streaked hair, very long hair, twintails, ahoge, orange eyes, rabbit ears hood, orange x hair ornament, orange jacket, white hoodie, black pleated skirt, single black thighhigh, orange sneakers, standing, looking at viewer, smile, city park, daylight"
+          }
+        ],
+        "negative_prompt_effective_at_default": false,
+        "notes": [
+          "CFG 1 skips negative conditioning. Negative text has no effect at the default setting; CFG changes can affect distilled-model quality."
+        ],
+        "lora_triggers": {
+          "character": {
+            "trigger": "mimo",
+            "default_strength": 0.8
+          }
+        }
+      },
+      "source": {
+        "creator": "aiseaK",
+        "civitai_model_id": 3031455,
+        "civitai_version_id": 3537982,
+        "local_file": "AI_Girls_aiseaK_v2_5_Anima2B.safetensors",
+        "sha256": "816C94A716FFA35B2D1B2D0D7388BF19D3B5648421C43F4E7886FD5C01D535D1"
+      },
+      "bindings": {
+        "prompt": {
+          "node": "6",
+          "input": "text"
+        },
+        "negative_prompt": {
+          "node": "7",
+          "input": "text"
+        },
+        "width": {
+          "node": "8",
+          "input": "width"
+        },
+        "height": {
+          "node": "8",
+          "input": "height"
+        },
+        "batch_size": {
+          "node": "8",
+          "input": "batch_size"
+        },
+        "seed": {
+          "node": "9",
+          "input": "seed"
+        },
+        "steps": {
+          "node": "9",
+          "input": "steps"
+        },
+        "cfg": {
+          "node": "9",
+          "input": "cfg"
+        },
+        "denoise": {
+          "node": "9",
+          "input": "denoise"
+        },
+        "sampler_name": {
+          "node": "9",
+          "input": "sampler_name"
+        },
+        "scheduler": {
+          "node": "9",
+          "input": "scheduler"
+        },
+        "filename_prefix": {
+          "node": "11",
+          "input": "filename_prefix"
+        },
+        "character_strength_model": {
+          "node": "2",
+          "input": "strength_model"
+        }
+      },
+      "defaults": {
+        "width": 896,
+        "height": 1152,
+        "batch_size": 1,
+        "steps": 12,
+        "cfg": 1.0,
+        "denoise": 1.0,
+        "sampler_name": "er_sde",
+        "scheduler": "simple",
+        "filename_prefix": "mimo_girl_anima_turbo",
+        "loras": {
+          "character": 0.8
+        }
+      },
+      "resource_limits": {
+        "max_total_pixels": 2359296,
+        "basis": "Deployment admission budget for total width * height * batch, not a guarantee of model fit. Adjust here after measuring the selected hardware."
+      },
+      "control_ports": {
+        "inpaint": false,
+        "face_reference": false,
+        "controlnet": false,
+        "image_to_image": true
+      },
+      "lora_bindings": {
+        "character": {
+          "file": "AI_Girls_aiseaK_v2_5_Anima2B.safetensors",
+          "trigger": "mimo",
+          "default": 0.8,
+          "strength_model": "character_strength_model"
+        }
+      }
+    },
+    {
+      "id": "seedance-girl-anima-turbo",
+      "name": "Seedance girl — Anima Turbo v1.1 + AI girls LoRA v2.5",
+      "description": "Seedance girl character route: official Anima Turbo v1.1 with aiseaK's multi-character AI girls LoRA v2.5, trigger 'seedance'. Design: purple-to-teal hair in a side ponytail held by a ring, purple eyes, white cropped top, off-shoulder white jacket, white pleated skirt with a purple and teal overskirt. The only Seedance girl route.",
+      "family": "anima-turbo",
+      "resident_group": "anima-turbo-v1-1",
+      "tags": [
+        "anime",
+        "anima",
+        "turbo",
+        "seedance",
+        "character-lora"
+      ],
+      "file": "seedance_girl_anima_turbo.json",
+      "model_ids": [
+        "anima-turbo-v1-1-checkpoint",
+        "qwen-3-0-6b-anima-text-encoder",
+        "qwen-image-vae-anima",
+        "ai-girls-aiseak-anima-lora"
+      ],
+      "required_files": [
+        "models/diffusion_models/anima-turbo-v1.1.safetensors",
+        "models/text_encoders/qwen_3_06b_base.safetensors",
+        "models/vae/qwen_image_vae.safetensors",
+        "models/loras/AI_Girls_aiseaK_v2_5_Anima2B.safetensors"
+      ],
+      "routing": {
+        "selector_scope": "workflow-model",
+        "selector_fields": [
+          "domain",
+          "style",
+          "input_mode"
+        ],
+        "domains": [
+          "seedance girl",
+          "seedance-chan"
+        ],
+        "aliases": [
+          "Seedance娘",
+          "Seedance 娘",
+          "Seedance girl"
+        ],
+        "styles": [
+          "anima",
+          "anime",
+          "anime illustration",
+          "illustration"
+        ],
+        "priority": 100,
+        "fallback": false,
+        "exclusive": true,
+        "exclusion_rules": [
+          "Only for the Seedance girl. Doubao has no route here."
+        ]
+      },
+      "capabilities": {
+        "modalities": [
+          "text-to-image",
+          "image-to-image"
+        ],
+        "input_types": [
+          "text",
+          "image"
+        ],
+        "input_modes": [
+          "text-to-image",
+          "image-to-image"
+        ],
+        "output_types": [
+          "image"
+        ],
+        "architectures": [
+          "anima"
+        ],
+        "styles": [
+          "anime",
+          "illustration",
+          "stylized",
+          "anime portrait"
+        ],
+        "lora_support": true,
+        "prompt_dialect": "natural-language-and-danbooru-style-tags",
+        "natural_language": true,
+        "precision": "bf16 published weights",
+        "character_identity": "LoRA-assisted; trigger 'seedance' plus her identity tags",
+        "style_control": "medium-to-strong",
+        "outfit_control": "medium through prompt",
+        "composition_control": "medium through prompt",
+        "recommended_resolutions": [
+          "896x1152",
+          "1024x1024",
+          "960x1472"
+        ],
+        "performance": "turbo-low-step",
+        "subjects": [
+          "Seedance girl"
+        ]
+      },
+      "input_contract": {
+        "text": {
+          "required": true,
+          "parameter": "prompt",
+          "format": "Structured natural-language description or ordered anime tags; keep subject count and identity near the beginning."
+        },
+        "image": {
+          "supported": true,
+          "required": false,
+          "parameter": "input_image",
+          "mode": "latent-img2img",
+          "accepted_sources": [
+            "comfyui-input",
+            "http-upload"
+          ],
+          "upload": {
+            "endpoint": "/upload/image",
+            "method": "POST",
+            "content_type": "multipart/form-data",
+            "file_field": "image",
+            "type_field": "type",
+            "type_value": "input",
+            "list_endpoint": "/project/inputs",
+            "response_to_parameter": "Join returned subfolder and name with '/' and pass the result as input_image."
+          },
+          "job_output_reference": false,
+          "processing": "LoadImage -> ImageScale -> VAEEncode -> RepeatLatentBatch -> sampler. Explicit width/height set output size (stretch); one dimension preserves aspect ratio; omitted dimensions use source size rounded down to multiples of 8. batch_size is honored.",
+          "default_denoise": 0.65,
+          "use_for": "Restyle or vary the source in this route's model style. Composition and colours carry over; character identity is not guaranteed. Lower denoise keeps more of the source. For instruction edits use qwen-image-2.1-edit; for the same face in a new scene use a face-reference route; to repaint one region use an inpaint route."
+        },
+        "parameter_aliases": {
+          "subject": "prompt"
+        },
+        "required_fields": [
+          "prompt"
+        ],
+        "required_fields_apply_after_aliases": true
+      },
+      "validation": {
+        "status": "verified-by-runtime-probe",
+        "scope": "native graph with AI girls LoRA v2.5 at 0.8 on Anima Turbo v1.1",
+        "probes": [
+          {
+            "mode": "text-to-image-native-graph",
+            "status": "success",
+            "prompt_class": "sfw",
+            "date": "2027-01-01",
+            "scope": "Two scenes; design visually consistent. Not compared with a public setting sheet."
+          }
+        ]
+      },
+      "selection": {
+        "best_for": [
+          "Seedance girl",
+          "fast low-step drafts"
+        ],
+        "not_for": [
+          "other characters",
+          "SDXL or Illustrious LoRAs"
+        ],
+        "priority_signals": [
+          "Seedance girl",
+          "Seedance娘",
+          "Seedance 娘"
+        ]
+      },
+      "agent_hints": {
+        "prompt_scope": "Start with 'masterpiece, best quality, seedance, 1girl, solo, adult, purple hair, blue hair, gradient hair, side ponytail, hair ring, purple eyes', then outfit (white crop top, blue collar, off-shoulder white jacket, lanyard, white pleated skirt, purple and teal overskirt, thigh strap, white boots is her own), pose, scene and lighting. Write her as an adult woman: keep 'adult' in the prompt and never add age-lowering tags (loli, child, petite body descriptors aimed at youth).",
+        "optional_fields": [
+          "character",
+          "series",
+          "action",
+          "appearance",
+          "outfit",
+          "pose",
+          "composition",
+          "environment",
+          "lighting"
+        ],
+        "quality_prefix": "masterpiece, best quality",
+        "negative_prompt": "Accepted as a parameter, but ineffective at the default CFG 1. Guidance above 1 activates negative conditioning and changes distilled-model behavior.",
+        "sampling": "Use the published Turbo range: CFG 1 and 8-12 steps. This route defaults to 12 steps for the comparison-quality setting.",
+        "input_image": "Optional latent image-to-image reference. Use input_image, not face_image; use the separate IPAdapter route for face-centric conditioning.",
+        "avoid": [
+          "age-lowering tags",
+          "SDXL-only prompt weighting tricks"
+        ],
+        "suggested_prompt_details": [
+          "subject"
+        ],
+        "prompt_details_are_advisory": true,
+        "recommended": {
+          "steps": [
+            8,
+            12
+          ],
+          "cfg": [
+            1,
+            1
+          ]
+        },
+        "recommendations_are_advisory": true,
+        "adapter_selection": {
+          "character": "Default 0.8, the strength tested; lower it to loosen her design."
+        }
+      },
+      "compatibility_notes": [
+        "aiseaK's AI girls LoRA v2.5 (Anima Base v1.0) carries 15 AI-mascot girls; each is selected by her own trigger, here 'seedance'. The author recommends it for one character at a time.",
+        "LoraLoaderModelOnly sits between UNETLoader and ModelSamplingAuraFlow; the LoRA has no text-encoder weights.",
+        "Fan-made design, not affiliated with the AI company it personifies."
+      ],
+      "prompting": {
+        "style": "ordered natural-language description with optional Danbooru-style tags",
+        "structure": [
+          "quality/meta",
+          "subject count",
+          "character/series",
+          "appearance",
+          "outfit",
+          "pose",
+          "composition",
+          "environment",
+          "lighting"
+        ],
+        "quality_prefix": "masterpiece, best quality",
+        "recommended": {
+          "width": 896,
+          "height": 1152,
+          "steps": 12,
+          "cfg": 1.0,
+          "sampler_name": "er_sde",
+          "scheduler": "simple"
+        },
+        "negative_prompt": "worst quality, low quality, score_1, score_2, score_3, blurry, jpeg artifacts, artist name, chromatic aberration",
+        "examples": [
+          {
+            "purpose": "SFW character portrait",
+            "prompt": "masterpiece, best quality, seedance, 1girl, solo, adult, purple hair, blue hair, gradient hair, side ponytail, hair ring, purple eyes, white crop top, blue collar, off-shoulder white jacket, lanyard, white pleated skirt, purple and teal overskirt, thigh strap, white boots, standing, looking at viewer, smile, film studio, stage lights"
+          }
+        ],
+        "negative_prompt_effective_at_default": false,
+        "notes": [
+          "CFG 1 skips negative conditioning. Negative text has no effect at the default setting; CFG changes can affect distilled-model quality."
+        ],
+        "lora_triggers": {
+          "character": {
+            "trigger": "seedance",
+            "default_strength": 0.8
+          }
+        }
+      },
+      "source": {
+        "creator": "aiseaK",
+        "civitai_model_id": 3031455,
+        "civitai_version_id": 3537982,
+        "local_file": "AI_Girls_aiseaK_v2_5_Anima2B.safetensors",
+        "sha256": "816C94A716FFA35B2D1B2D0D7388BF19D3B5648421C43F4E7886FD5C01D535D1"
+      },
+      "bindings": {
+        "prompt": {
+          "node": "6",
+          "input": "text"
+        },
+        "negative_prompt": {
+          "node": "7",
+          "input": "text"
+        },
+        "width": {
+          "node": "8",
+          "input": "width"
+        },
+        "height": {
+          "node": "8",
+          "input": "height"
+        },
+        "batch_size": {
+          "node": "8",
+          "input": "batch_size"
+        },
+        "seed": {
+          "node": "9",
+          "input": "seed"
+        },
+        "steps": {
+          "node": "9",
+          "input": "steps"
+        },
+        "cfg": {
+          "node": "9",
+          "input": "cfg"
+        },
+        "denoise": {
+          "node": "9",
+          "input": "denoise"
+        },
+        "sampler_name": {
+          "node": "9",
+          "input": "sampler_name"
+        },
+        "scheduler": {
+          "node": "9",
+          "input": "scheduler"
+        },
+        "filename_prefix": {
+          "node": "11",
+          "input": "filename_prefix"
+        },
+        "character_strength_model": {
+          "node": "2",
+          "input": "strength_model"
+        }
+      },
+      "defaults": {
+        "width": 896,
+        "height": 1152,
+        "batch_size": 1,
+        "steps": 12,
+        "cfg": 1.0,
+        "denoise": 1.0,
+        "sampler_name": "er_sde",
+        "scheduler": "simple",
+        "filename_prefix": "seedance_girl_anima_turbo",
+        "loras": {
+          "character": 0.8
+        }
+      },
+      "resource_limits": {
+        "max_total_pixels": 2359296,
+        "basis": "Deployment admission budget for total width * height * batch, not a guarantee of model fit. Adjust here after measuring the selected hardware."
+      },
+      "control_ports": {
+        "inpaint": false,
+        "face_reference": false,
+        "controlnet": false,
+        "image_to_image": true
+      },
+      "lora_bindings": {
+        "character": {
+          "file": "AI_Girls_aiseaK_v2_5_Anima2B.safetensors",
+          "trigger": "seedance",
+          "default": 0.8,
           "strength_model": "character_strength_model"
         }
       }
     },
     {
       "id": "anima-turbo-face-reference-ipadapter",
+      "previous_ids": [
+        "sdxl-face-reference-ipadapter"
+      ],
       "name": "Anima Turbo v1.1 — IPAdapter Face/Character Reference",
       "description": "Anima-specific IPAdapter route using the official Turbo checkpoint plus a SigLIP2 reference encoder. It accepts a clear single-face portrait as face_image, while the caller keeps outfit, pose, scene and content details in the prompt.",
       "family": "anima-ipadapter",
@@ -5864,7 +7530,6 @@
           "anime",
           "anime-portrait",
           "blue-archive",
-          "nikke",
           "character-illustration"
         ],
         "aliases": [
@@ -6052,7 +7717,6 @@
         "face_image": "Upload a clear picture of one person (it is cropped to the face) and pass its returned relative filename as face_image. Do not pass input_image for this route.",
         "ipadapter_weight": "Default 0.6. Raise toward 0.8 only when likeness matters more than the prompted outfit and scene; at 1.0 the reference scene is copied.",
         "negative_prompt": "Accepted as a parameter, but ineffective at the default CFG 1. Guidance above 1 activates negative conditioning and changes distilled-model behavior.",
-        "strict_face_only_alternative": "For a stricter SDXL face-centric IPAdapter route, use sdxl-face-reference-ipadapter explicitly; it is a separate architecture and is retained alongside this Anima route.",
         "avoid": [
           "using a three-view sheet when a single portrait is available",
           "expecting the adapter to carry outfit or pose",
@@ -6077,7 +7741,7 @@
         "recommendations_are_advisory": true
       },
       "compatibility_notes": [
-        "This route uses the Anima-specific SigLIP2 IPAdapter custom node pinned by the setup script, not the SDXL ComfyUI_IPAdapter_plus node.",
+        "This route uses the Anima-specific SigLIP2 IPAdapter custom node pinned by the setup script.",
         "The adapter weights are loaded from the project ipadapter directory; the SigLIP2 vision encoder is kept in its own local model directory and is loaded at reference-encoding time.",
         "The route is intentionally separate from the generic Turbo route so the scheduler can unload the adapter and vision encoder when switching workflows.",
         "Verified 2026-10-15 on two references: weight 1.0 and 0.8 copied the reference outfit and background; 0.6 kept the face and followed the prompted scene."
@@ -6634,7 +8298,7 @@
         "strict_style": false,
         "explicit_only": false,
         "exclusion_rules": [
-          "Do not use this route for named DeepSeek whale girl or NIKKE requests, or for face-reference or inpaint requests; those routes take precedence."
+          "Do not use this route for named DeepSeek whale girl requests, or for face-reference or inpaint requests; those routes take precedence."
         ]
       },
       "capabilities": {
@@ -6756,7 +8420,7 @@
         ],
         "not_for": [
           "visual novel / galge / bishoujo-game CG look, soft delicate faces or artist-tag-driven styles (use janku-v5-illustrious)",
-          "named DeepSeek whale girl or NIKKE requests (they have their own routes)",
+          "named DeepSeek whale girl requests (they have their own route)",
           "face-reference, OpenPose or inpaint requests",
           "requests requiring optional detailers, embeddings or LoRAs"
         ],
@@ -6772,8 +8436,6 @@
         ],
         "specific_route_precedence": [
           "deepseek-whale-girl-anima-turbo",
-          "animagine-xl-3.1-nsfw",
-          "sdxl-face-reference-ipadapter",
           "moody-anima-inpaint",
           "claude-girl-anima-turbo",
           "chatgpt-girl-anima-turbo",
@@ -6781,7 +8443,14 @@
           "gemini-girl-anima-turbo",
           "glm-girl-anima-turbo",
           "grok-girl-anima-turbo",
-          "kimi-girl-anima-turbo"
+          "kimi-girl-anima-turbo",
+          "llama-girl-anima-turbo",
+          "bing-girl-anima-turbo",
+          "wenxin-girl-anima-turbo",
+          "minimax-girl-anima-turbo",
+          "opencode-girl-anima-turbo",
+          "mimo-girl-anima-turbo",
+          "seedance-girl-anima-turbo"
         ],
         "prefer_instead": [
           {
@@ -7027,7 +8696,7 @@
         "strict_style": false,
         "explicit_only": false,
         "exclusion_rules": [
-          "Do not use this route for named DeepSeek whale girl or NIKKE requests, or for face-reference or inpaint requests; those routes take precedence."
+          "Do not use this route for named DeepSeek whale girl requests, or for face-reference or inpaint requests; those routes take precedence."
         ]
       },
       "capabilities": {
@@ -7165,7 +8834,7 @@
         "not_for": [
           "mainstream modern anime or scenes needing detailed backgrounds (use janku-illustrious)",
           "generic anime with no style request (anima-turbo-v1-1 handles it)",
-          "named DeepSeek whale girl or NIKKE requests (they have their own routes)",
+          "named DeepSeek whale girl requests (they have their own route)",
           "face-reference, OpenPose or inpaint requests",
           "requests requiring optional detailers, embeddings or LoRAs"
         ],
@@ -7181,8 +8850,6 @@
         ],
         "specific_route_precedence": [
           "deepseek-whale-girl-anima-turbo",
-          "animagine-xl-3.1-nsfw",
-          "sdxl-face-reference-ipadapter",
           "moody-anima-inpaint",
           "claude-girl-anima-turbo",
           "chatgpt-girl-anima-turbo",
@@ -7190,7 +8857,14 @@
           "gemini-girl-anima-turbo",
           "glm-girl-anima-turbo",
           "grok-girl-anima-turbo",
-          "kimi-girl-anima-turbo"
+          "kimi-girl-anima-turbo",
+          "llama-girl-anima-turbo",
+          "bing-girl-anima-turbo",
+          "wenxin-girl-anima-turbo",
+          "minimax-girl-anima-turbo",
+          "opencode-girl-anima-turbo",
+          "mimo-girl-anima-turbo",
+          "seedance-girl-anima-turbo"
         ],
         "prefer_instead": [
           {
@@ -7422,7 +9096,7 @@
         "strict_style": false,
         "explicit_only": false,
         "exclusion_rules": [
-          "Do not use this route for named DeepSeek whale girl or NIKKE requests, or for face-reference or inpaint requests; those routes take precedence."
+          "Do not use this route for named DeepSeek whale girl requests, or for face-reference or inpaint requests; those routes take precedence."
         ]
       },
       "capabilities": {
@@ -7542,7 +9216,7 @@
           "high-contrast glossy anime illustration"
         ],
         "not_for": [
-          "named DeepSeek whale girl or NIKKE requests (they have their own routes)",
+          "named DeepSeek whale girl requests (they have their own route)",
           "face-reference, OpenPose or inpaint requests",
           "requests requiring optional LoRAs or detailers"
         ],
@@ -7557,8 +9231,6 @@
         ],
         "specific_route_precedence": [
           "deepseek-whale-girl-anima-turbo",
-          "animagine-xl-3.1-nsfw",
-          "sdxl-face-reference-ipadapter",
           "moody-anima-inpaint",
           "claude-girl-anima-turbo",
           "chatgpt-girl-anima-turbo",
@@ -7566,7 +9238,14 @@
           "gemini-girl-anima-turbo",
           "glm-girl-anima-turbo",
           "grok-girl-anima-turbo",
-          "kimi-girl-anima-turbo"
+          "kimi-girl-anima-turbo",
+          "llama-girl-anima-turbo",
+          "bing-girl-anima-turbo",
+          "wenxin-girl-anima-turbo",
+          "minimax-girl-anima-turbo",
+          "opencode-girl-anima-turbo",
+          "mimo-girl-anima-turbo",
+          "seedance-girl-anima-turbo"
         ]
       },
       "agent_hints": {

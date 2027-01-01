@@ -168,7 +168,7 @@ class AgentContractTests(unittest.TestCase):
         self.assertBad(width=float("inf"))
 
     def test_reference_contract_and_masks(self):
-        self.entry = next(e for e in catalog["workflows"] if e["id"] == "sdxl-face-reference-ipadapter")
+        self.entry = next(e for e in catalog["workflows"] if e["id"] == "anima-turbo-face-reference-ipadapter")
         self.assertBad(input_image="source.png", face_image="source.png")
         self.entry = next(e for e in catalog["workflows"] if e["id"] == "moody-anima-inpaint")
         self.assertBad(input_image="source.png", mask_image="mask.png", mask_channel="alpha")
@@ -233,14 +233,14 @@ class AgentContractTests(unittest.TestCase):
 
         # face reference: a full-body image is cropped to the face DWPose finds; without a face only the decode limit applies
         with patch.object(api.pose_addon, "face_box", return_value=(0.445, 0.083, 0.579, 0.152)):  # reference_character's face
-            _, report = fit("sdxl-face-reference-ipadapter", face_image="reference.webp")
+            _, report = fit("anima-turbo-face-reference-ipadapter", face_image="reference.webp")
             x0, y0, x1, y1 = report[0]["crop_box"]
             self.assertTrue(x1 - x0 == y1 - y0 and 0 <= y0 < 0.083 * 2000 and x0 < 0.445 * 1116 and x1 > 0.579 * 1116)
             self.assertEqual(report[0]["used_size"], [x1 - x0, y1 - y0])
-            _, report = fit("sdxl-face-reference-ipadapter", face_image="reference.webp", input_fit="none")
+            _, report = fit("anima-turbo-face-reference-ipadapter", face_image="reference.webp", input_fit="none")
             self.assertEqual(report, [])
         with patch.object(api.pose_addon, "face_box", return_value=(0.2, 0.2, 0.8, 0.8)):  # already a head shot
-            _, report = fit("sdxl-face-reference-ipadapter", face_image="reference.webp")
+            _, report = fit("anima-turbo-face-reference-ipadapter", face_image="reference.webp")
             self.assertEqual(report, [])
         with patch.object(api.pose_addon, "face_box", return_value=None):
             _, report = fit("anima-turbo-face-reference-ipadapter", face_image="huge.png")
@@ -356,7 +356,7 @@ class AgentContractTests(unittest.TestCase):
         self.assertIsNotNone(api._route_score(entries["moody-anima-inpaint"], {"workflow": "moody-anima-inpaint"}))
         self.assertIsNone(api._route_score(self.entry, {"input_mode": "image"}))
         self.assertIsNotNone(api._route_score(self.entry, {"domain": "anime", "prompt_granularity": "expert"}))
-        self.assertIsNone(api._route_score(entries["anima-turbo-face-reference-ipadapter"], {"family": "sdxl-ipadapter", "input_mode": "face-reference"}))
+        self.assertIsNone(api._route_score(entries["anima-turbo-face-reference-ipadapter"], {"family": "sdxl-illustrious", "input_mode": "face-reference"}))
         with self.assertRaises(api.ApiError):
             api._route_query({"domian": "anime"})
 
@@ -414,7 +414,7 @@ class AgentContractTests(unittest.TestCase):
             with self.assertRaises(api.ApiError):
                 api._prepare_graph(entry, {"parameters": {"prompt": "portrait", "unknown": True}})
         self.assertIn(
-            "'janku-illustrious', 'janku-v5-illustrious', 'one-obsession', 'deepseek-whale-girl', 'ai-agent-girls', 'ipadapter-face-sdxl'",
+            "'janku-illustrious', 'janku-v5-illustrious', 'one-obsession', 'deepseek-whale-girl', 'ai-agent-girls'",
             downloader,
         )
 
@@ -467,6 +467,13 @@ class AgentContractTests(unittest.TestCase):
             "glm-girl": ("glm girl", "智谱娘", "GLM娘"),
             "grok-girl": ("grok girl", "Grok娘", "grok-chan"),
             "kimi-girl": ("kimi girl", "Kimi娘", "月之暗面娘"),
+            "llama-girl": ("llama girl", "Llama娘", "羊驼娘"),
+            "bing-girl": ("bing girl", "New Bing娘", "必应娘"),
+            "wenxin-girl": ("wenxin girl", "文心娘", "文心一言娘"),
+            "minimax-girl": ("minimax girl", "MiniMax娘", "稀宇娘"),
+            "opencode-girl": ("opencode girl", "OpenCode娘", "opencode-chan"),
+            "mimo-girl": ("mimo girl", "MiMo娘", "小米MiMo娘"),
+            "seedance-girl": ("seedance girl", "Seedance娘", "seedance-chan"),
         }
         # Every character has one Anima route for SFW and NSFW. The JANKU character routes were removed: their LoRAs
         # drew a different design (Claude, DeepSeek) or a less faithful one, and granularity alone could select them.
@@ -499,7 +506,7 @@ class AgentContractTests(unittest.TestCase):
         # Bare names that also belong to other characters must not select a character route.
         for slug, domain in (("qwen-girl", "qwen"), ("claude-girl", "Claude Monet style"), ("claude-girl", "Claude von Riegan"),
                              ("gemini-girl", "Gemini Saga"), ("gemini-girl", "Saint Seiya Gemini"), ("kimi-girl", "Kimi Finster"),
-                             ("grok-girl", "Ani from Grok")):
+                             ("grok-girl", "Ani from Grok"), ("llama-girl", "llama")):
             for side in ("anima-turbo", "janku"):
                 if f"{slug}-{side}" in entries:
                     self.assertIsNone(api._route_score(entries[f"{slug}-{side}"], {"domain": domain}), domain)
@@ -520,8 +527,8 @@ class AgentContractTests(unittest.TestCase):
         workflows = api._read_catalog()["workflows"]
         uses = {use["input_mode"]: use["routes"] for use in api._reference_uses(workflows)}
         self.assertEqual(uses["image-edit"], ["qwen-image-2.1-edit"])
-        self.assertEqual(set(uses["face-reference"]), {"sdxl-face-reference-ipadapter", "anima-turbo-face-reference-ipadapter"})
-        pose_families = {"sdxl", "sdxl-illustrious", "sdxl-ipadapter", "anima-turbo", "anima", "anima-ipadapter", "qwen-image-2.1",
+        self.assertEqual(set(uses["face-reference"]), {"anima-turbo-face-reference-ipadapter"})
+        pose_families = {"sdxl", "sdxl-illustrious", "anima-turbo", "anima", "anima-ipadapter", "qwen-image-2.1",
                          "flux2-klein"}
         self.assertEqual(set(uses["openpose-control"]), {e["id"] for e in workflows if e["family"] in pose_families
                                                          and {"text-to-image", "face-reference"} & set(e["capabilities"]["input_modes"])})

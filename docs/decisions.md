@@ -104,7 +104,25 @@ against the public setting sheets (Lanpose's muse sheets), not only their own ca
 LoRAs for Claude and DeepSeek drew a different design; those for ChatGPT, Qwen and Gemini were
 less faithful than Anima. A same-seed NSFW check showed each Anima character route keeps its
 identity, so every AI girl has exactly one route. GLM, Grok and Kimi use aiseaK's multi-character
-aigirls LoRA. Doubao was skipped by choice; Llama and MiniMax have no LoRA yet.
+aigirls LoRA. Doubao was skipped by choice.
+
+**Anima Turbo stays on v1.1** (2027-01-01). v1.2 and v1.2b were compared with it at the same seeds on
+51 cases. With this project's settings v1.2 holds poses equally (PCK 0.75), but its colour is purer and its
+blacks heavier, so figures stand apart from the scene where v1.1 tints them with its light; the owner
+prefers v1.1. Steps, sampler, shift, quality tags and prompt words did not close the gap. The developer's
+settings (Euler, 8 steps, no quality tags) also dropped pose PCK to 0.53 and broke both inpaint cases.
+
+**AI girls LoRA v2.5** (2027-01-01). aiseaK's v2.5 replaces v1.0 for GLM, Grok and Kimi and siling40's
+LoRA for Claude, whose black and orange overskirt it draws and the old one dropped. It also adds Llama,
+New Bing, Wenxin, MiniMax, OpenCode, MiMo and Seedance; those seven were not checked against public
+setting sheets. Triggers are now plain names at strength 0.8. DeepSeek, ChatGPT, Qwen and Gemini keep
+their dedicated LoRAs. Explicit output with v2.5 is untested.
+
+**Animagine XL 3.1 retired** (2027-01-01). The oldest checkpoint here (March 2024) appeared in 2 of
+the 1,454 images saved since 2026-11-06, both of them face-reference tests. Its NIKKE route went with
+it and has no replacement: whether JANKU draws NIKKE characters is untested. The SDXL face-reference
+route went too, because Anima has one with the same parameters; the old id now points there. Moody
+Anima Mix had no use in the same period and was kept by the owner's choice.
 
 ## Agent interface
 

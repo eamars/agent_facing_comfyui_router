@@ -47,7 +47,6 @@ CASE_SETS = {  # set -> [(workflow, pose, prompt)]
         ("janku-illustrious", "full_single_P030_front", "maid dress"),
         ("one-obsession", "full_sexy_P013_diag", "evening dress"),
         ("janku-v5-illustrious", "upper80v2_P010_front", "sweater"),
-        ("animagine-xl-3.1-nsfw", "full_single_P078_diag", "swimsuit"),
         ("janku-illustrious", "tests/fixtures/reference_character.webp", "gothic dress"),
     )],
     "anima": [("anima-turbo-v1-1", pose_value, XIAOMAN) for pose_value in (

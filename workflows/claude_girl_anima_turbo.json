@@ -9,8 +9,8 @@
   "2": {
     "class_type": "LoraLoaderModelOnly",
     "inputs": {
-      "lora_name": "Claude_Girl_OrsScholar_Anima2B.safetensors",
-      "strength_model": 1.0,
+      "lora_name": "AI_Girls_aiseaK_v2_5_Anima2B.safetensors",
+      "strength_model": 0.8,
       "model": [
         "1",
         0
@@ -44,7 +44,7 @@
   "6": {
     "class_type": "CLIPTextEncode",
     "inputs": {
-      "text": "masterpiece, best quality, ors scholar, 1girl, solo, adult, orange hair, very long hair, orange eyes, hair flower, orange flower, black hair bow, white dress, black corset, white capelet, gold chain, long skirt, standing, looking at viewer, smile, cowboy shot, sunlit garden, soft daylight",
+      "text": "masterpiece, best quality, claude, 1girl, solo, adult, orange hair, very long hair, orange eyes, hair flower, orange flower, black hair bow, white dress, black corset, white capelet, black and orange overskirt, gold chain, long skirt, standing, looking at viewer, smile, cowboy shot, sunlit garden, soft daylight",
       "clip": [
         "4",
         0

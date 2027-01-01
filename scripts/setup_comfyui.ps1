@@ -4,7 +4,6 @@ param(
     [string]$GGUFCommit = '373048b8403a7820620065210a691263d4da0a61',
     [string]$GGUFVersion = '0.19.0',
     [string]$KJCommit = 'dcfcb5d',
-    [string]$IPAdapterCommit = 'b188a6cb39b512a9c6da7235b880af42c78ccd0d',
     [string]$ControlNetAuxCommit = '59b1fc411ede8623b2997855b8018f0b3b6cf49f',
     [string]$AnimaIPAdapterCommit = '6b77cd0c367d76402174ace2be50d3cb6aa77855',
     [string]$MossImageCommit = '599a039ec6f8108eecdd0d8c107ceade6863145e',
@@ -93,18 +92,6 @@ if (Test-Path -LiteralPath $GGUFRequirements) {
 & $Python -m pip install "gguf==$GGUFVersion"
 if ($LASTEXITCODE -ne 0) { throw "GGUF Python package pin installation failed with exit code $LASTEXITCODE" }
 
-$IPAdapter = Join-Path $NodesDir 'ComfyUI_IPAdapter_plus'
-if (-not (Test-Path -LiteralPath $IPAdapter)) {
-    git clone https://github.com/comfyorg/comfyui-ipadapter.git $IPAdapter
-    if ($LASTEXITCODE -ne 0) { throw "IPAdapter clone failed with exit code $LASTEXITCODE" }
-} else {
-    Write-Host '  ComfyUI_IPAdapter_plus already exists - reusing checkout.'
-}
-if ($IPAdapterCommit) {
-    git -C $IPAdapter checkout --detach $IPAdapterCommit
-    if ($LASTEXITCODE -ne 0) { throw "IPAdapter checkout failed with exit code $LASTEXITCODE" }
-}
-
 $AnimaIPAdapter = Join-Path $NodesDir 'ComfyUI-Anima_IP-Adapter'
 if (-not (Test-Path -LiteralPath $AnimaIPAdapter)) {
     git clone https://github.com/LuciferTC9527/ComfyUI-Anima_IP-Adapter.git $AnimaIPAdapter
@@ -186,7 +173,7 @@ Copy-Item -LiteralPath $ProjectApiSource -Destination $ProjectApiTarget -Force
 Write-Host '  Installed the project workflow catalog API custom-node shim.'
 
 Write-Host '[5/5] Creating isolated model and runtime directories...'
-foreach ($dir in @('diffusion_models', 'text_encoders', 'vae', 'checkpoints', 'loras', 'upscale_models', 'ipadapter', 'clip_vision', 'controlnet', 'siglip2')) {
+foreach ($dir in @('diffusion_models', 'text_encoders', 'vae', 'checkpoints', 'loras', 'upscale_models', 'ipadapter', 'controlnet', 'siglip2')) {
     New-Item -ItemType Directory -Force -Path (Join-Path $Comfy "models\$dir") | Out-Null
 }
 foreach ($dir in @('input', 'output', '.codex-runtime')) {

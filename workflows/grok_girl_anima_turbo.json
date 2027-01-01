@@ -9,8 +9,8 @@
   "2": {
     "class_type": "LoraLoaderModelOnly",
     "inputs": {
-      "lora_name": "AI_Girls_aiseaK_Anima2B.safetensors",
-      "strength_model": 1.0,
+      "lora_name": "AI_Girls_aiseaK_v2_5_Anima2B.safetensors",
+      "strength_model": 0.8,
       "model": [
         "1",
         0
@@ -44,7 +44,7 @@
   "6": {
     "class_type": "CLIPTextEncode",
     "inputs": {
-      "text": "masterpiece, best quality, aigirls, aigirls（grok）, 1girl, solo, adult, blonde hair, very long hair, twintails, ahoge, blue eyes, slit pupils, pointy ears, fang, vampire, black crown, gold crescent, bat wings, black hair bow, black dress, wine red high collar, black lace choker, off shoulder, gold chain, frills, high-low skirt, red lining, black pantyhose, standing, looking at viewer, open mouth, smile, gothic castle, moonlight",
+      "text": "masterpiece, best quality, grok, 1girl, solo, adult, blonde hair, very long hair, twintails, ahoge, blue eyes, slit pupils, pointy ears, fang, vampire, black crown, gold crescent, bat wings, black hair bow, black dress, wine red high collar, black lace choker, off shoulder, gold chain, frills, high-low skirt, red lining, black pantyhose, standing, looking at viewer, open mouth, smile, gothic castle, moonlight",
       "clip": [
         "4",
         0

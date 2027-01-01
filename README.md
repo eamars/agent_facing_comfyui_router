@@ -32,16 +32,14 @@
 | Anima Turbo v1.1 · 官方 BF16 | 通用动漫、人物与插画 | 文生图、图生图 | `anima-turbo-v1-1` |
 | Moody Anima Mix v1.0 | 低步数动漫生成 | 文生图、图生图 | `moody-anima-mix` |
 | Moody Desire Mix v3.0 · Flux.2/Klein | 写实人像为主（擅长成人写实图），也能画动漫 | 文生图、图生图 | `moody-desire-v30` |
-| Animagine XL 3.1 + NIKKE LoRA | NIKKE 风格；可选 Rapi 角色适配 | 文生图、图生图 | `animagine-xl-3.1-nsfw` |
 | JANKU v7.77 · Illustrious/NoobAI + Chenkin 系 | 主流动画风：线条较粗、背景细致、电影感光影，默认脸型偏成熟 | 文生图、图生图 | `janku-illustrious` |
 | JANKU v5.0 · Illustrious/NoobAI + RouWei 系 | 视觉小说（Galgame）风：脸型柔和精致、线条细、浅色光泽与腮红，画师标签最强 | 文生图、图生图 | `janku-v5-illustrious` |
 | One Obsession v24 · Illustrious 系 | 纹理、戏剧性光影与 2.5D 风格 | 文生图、图生图 | `one-obsession` |
 | Anima Turbo v1.1 + DeepSeek 鲸鱼娘 LoRA（ZipZipPipe 画风） | 大肥鱼女仆装形象 | 文生图、图生图 | `deepseek-whale-girl-anima-turbo` |
-| Anima Turbo + Claude 娘 LoRA | Claude 娘（ors scholar，橙发白裙） | 文生图、图生图 | `claude-girl-anima-turbo` |
 | Anima Turbo + ChatGPT 龙娘 LoRA | ChatGPT 龙娘（白发龙角、龙翼龙尾） | 文生图、图生图 | `chatgpt-girl-anima-turbo` |
 | Anima Turbo + 千问娘 LoRA | 千问娘（紫蓝长发侧辫、中式长袍） | 文生图、图生图 | `qwen-girl-anima-turbo` |
 | Anima Turbo + Gemini 娘 LoRA | Gemini 娘 / 哈基米（渐变发双丸子、猫耳异色瞳） | 文生图、图生图 | `gemini-girl-anima-turbo` |
-| Anima Turbo + aigirls 多角色 LoRA | GLM 智谱娘（黑发狐狸娘、黑白哥特洛丽塔）、Grok 娘（金发双马尾吸血鬼）、Kimi 娘（银蓝卷发、星空斗篷） | 文生图、图生图 | `glm-girl-anima-turbo`、`grok-girl-anima-turbo`、`kimi-girl-anima-turbo` |
+| Anima Turbo + AI 娘合集 LoRA v2.5 | Claude 娘（橙发白裙、黑橙罩裙）、GLM 智谱娘（黑发狐狸娘、黑白哥特洛丽塔）、Grok 娘（金发双马尾吸血鬼）、Kimi 娘（银蓝卷发、星空斗篷）、Llama 娘、New Bing 娘、文心娘、MiniMax 娘、OpenCode 娘、MiMo 娘、Seedance 娘 | 文生图、图生图 | `claude-girl-anima-turbo`、`glm-girl-anima-turbo`、`grok-girl-anima-turbo`、`kimi-girl-anima-turbo`、`llama-girl-anima-turbo`、`bing-girl-anima-turbo`、`wenxin-girl-anima-turbo`、`minimax-girl-anima-turbo`、`opencode-girl-anima-turbo`、`mimo-girl-anima-turbo`、`seedance-girl-anima-turbo` |
 
 路由不区分 SFW 与 NSFW：画面内容由提示词决定，各模型家族都能生成成人内容（MOSS-Image 未测试），路由按题材和画风选择。旧的选路参数 `content_mode`、`input_type` 和 `prompt_granularity` 仍被接受但不起作用，响应中会返回 `deprecated_selector` 警告。
 
@@ -52,9 +50,8 @@
 | `anima-turbo-inpaint` | Anima Turbo v1.1 | 蒙版区域重绘 | `input_image`、`mask_image` |
 | `moody-anima-inpaint` | Moody Anima Mix | 蒙版区域重绘 | `input_image`、`mask_image` |
 | `anima-turbo-face-reference-ipadapter` | Anima Turbo + Character Reference IPAdapter | 人物外观参考 | `face_image` |
-| `sdxl-face-reference-ipadapter` | Animagine XL 3.1 + IPAdapter Plus Face | 面部外观参考 | `face_image` |
 
-人物参考用于引导外观，不保证身份或五官完全一致。
+人物参考统一由 Anima 路由处理，旧编号 `sdxl-face-reference-ipadapter` 仍可用并指向它。人物参考用于引导外观，不保证身份或五官完全一致。
 
 ### 姿势
 
@@ -67,18 +64,18 @@
 
 每个模型家族有自己的接入方式，实测结果（[`scripts/verify_pose_fidelity.py`](scripts/verify_pose_fidelity.py)，PCK@0.1）记录在 catalog 的 `pose_adapters`：
 
-- **SDXL / Illustrious**（JANKU、One Obsession、Animagine 及 SDXL 人物参考）：Xinsir OpenPose ControlNet，贴合度 0.75（不加姿势 0.34）。站姿和手臂动作贴合较好；坐、跪等姿势需要在提示词中同时写出，否则常被画成站姿。
+- **SDXL / Illustrious**（JANKU、One Obsession）：Xinsir OpenPose ControlNet，贴合度 0.75（不加姿势 0.34）。站姿和手臂动作贴合较好；坐、跪等姿势需要在提示词中同时写出，否则常被画成站姿。
 - **Anima**（Anima Turbo、Moody Anima Mix、各 AI 娘角色及 Anima 人物参考）：Anima Control Pose Preview-2（控制 LoRA 加控制嵌入，读细线全身骨架），贴合度 0.77（不加姿势 0.28）。站姿、手臂和坐姿都能跟随，测试的侧面姿势未跟随，Moody Anima Mix 跟随较弱；会让肤色偏深、裤子偏紧。角色 LoRA 路由常保持自己的站姿，需要在提示词中写出姿势。该权重仅限非商用，生成的图片不受限制。
 - **Qwen-Image 文生图**：不用 ControlNet，把细线全身骨架作为一张参考图交给 Qwen 的文本编码器，并在提示词前说明只取其姿势，贴合度 0.96（不加姿势 0.44），包括侧面跪姿，人物保持提示词描述的外观；手部偶尔留下骨架痕迹，每张约多 10 秒。Qwen 编辑路由会把姿势图直接贴进画面而不改变人物姿势，因此不接受 `pose`。
 - **Moody Desire（Flux.2 Klein）**：同样不用 ControlNet，把骨架编码为参考潜变量（`ReferenceLatent`）并在提示词前说明只取其姿势。用写实人像提示词测得贴合度 0.83（不加姿势 0.44），照片风格保持不变；侧面跪姿未跟随。该模型面向写实风格，用动漫标签写提示词时姿势同样跟随（0.82），但画面会偏向插画。每张约多 1 秒。
 
-MOSS-Image 不接受任何图片输入，无法接入姿势。向不支持姿势的路由传 `pose` 会返回 `pose_unsupported` 并列出可用路由；需要姿势时在 `/project/resolve` 中加 `input_mode: "openpose-control"`，只在支持姿势的路由中选择。原 `sdxl-openpose-controlnet` 工作流已并入 `animagine-xl-3.1-nsfw`，旧编号和旧参数 `control_image` 仍可用。
+MOSS-Image 不接受任何图片输入，无法接入姿势。向不支持姿势的路由传 `pose` 会返回 `pose_unsupported` 并列出可用路由；需要姿势时在 `/project/resolve` 中加 `input_mode: "openpose-control"`，只在支持姿势的路由中选择。旧参数 `control_image` 仍可用。
 
 姿势库来自 [ai-pose-gallery-zh](https://github.com/anhao/ai-pose-gallery-zh)（经 [gen-ai-pose-image](https://github.com/wzc520pyfm/gen-ai-pose-image) 整理），线稿著作权归ギア所有，不得商用。仓库只保存索引 [`workflows/poses.json`](workflows/poses.json)（英文名为机器翻译）；线稿在首次使用时下载并缓存到 `ComfyUI/input/_poses/`，输入列表不显示该目录。DWPose 认不出的视角已从索引中剔除，重建索引用 [`scripts/build_pose_library.py`](scripts/build_pose_library.py)。
 
 ### 如何选择
 
-通用动漫请求使用 Anima Turbo；指定主流动漫画风（`mainstream anime`）时使用 JANKU v7.77，指定视觉小说、Galgame 或柔和精致的角色风格时使用 JANKU v5.0。两者都能生成成人内容，区别在画风：JANKU 偏光泽柔和的同人风，Anima Turbo 偏平涂赛璐珞。写实人像的成人图可选 Moody Desire（`style: "moody desire"` 或直接用工作流编号），它偏写真风格、只需 4 步；通用照片仍由 Qwen-Image 负责。明确指定 NIKKE、AI 娘化角色或模型风格时，路由器优先匹配对应组合。AI 娘化角色的 domain 为 `deepseek`（大肥鱼）、`claude girl`（Claude娘）、`chatgpt`（ChatGPT龙娘）、`qwen girl`（千问娘）、`gemini girl`（哈基米）、`glm girl`（智谱娘）、`grok girl`（Grok娘）和 `kimi girl`（Kimi娘）；单独的 `qwen` 仍指 Qwen-Image，单独的 `claude`、`gemini`、`kimi` 也会撞上其他同名角色，不作为 domain；每个角色只有一条 Anima Turbo 路由，SFW 与 NSFW 都走它（JANKU 版角色路由的形象与公开设定不符或不如 Anima 贴近，已移除），LoRA 强度统一用 `loras.character` 调整。角色一律按成年女性描写。
+通用动漫请求使用 Anima Turbo；指定主流动漫画风（`mainstream anime`）时使用 JANKU v7.77，指定视觉小说、Galgame 或柔和精致的角色风格时使用 JANKU v5.0。两者都能生成成人内容，区别在画风：JANKU 偏光泽柔和的同人风，Anima Turbo 偏平涂赛璐珞。写实人像的成人图可选 Moody Desire（`style: "moody desire"` 或直接用工作流编号），它偏写真风格、只需 4 步；通用照片仍由 Qwen-Image 负责。明确指定 AI 娘化角色或模型风格时，路由器优先匹配对应组合。AI 娘化角色的 domain 为 `deepseek`（大肥鱼）、`claude girl`（Claude娘）、`chatgpt`（ChatGPT龙娘）、`qwen girl`（千问娘）、`gemini girl`（哈基米）、`glm girl`（智谱娘）、`grok girl`（Grok娘）、`kimi girl`（Kimi娘）、`llama girl`（Llama娘）、`bing girl`（必应娘）、`wenxin girl`（文心娘）、`minimax girl`（MiniMax娘）、`opencode girl`（OpenCode娘）、`mimo girl`（MiMo娘）和 `seedance girl`（Seedance娘）；单独的 `qwen` 仍指 Qwen-Image，单独的 `claude`、`gemini`、`kimi` 也会撞上其他同名角色，不作为 domain；每个角色只有一条 Anima Turbo 路由，SFW 与 NSFW 都走它（JANKU 版角色路由的形象与公开设定不符或不如 Anima 贴近，已移除），LoRA 强度统一用 `loras.character` 调整。角色一律按成年女性描写。
 
 使用 Qwen 时，可指定 `domain: "qwen"`，并选择 `text-to-image` 或 `image-edit`（按指令修改上传的图片）。写实照片、产品、风景、海报等非动漫请求用 `domain: "photo"`、`"product"`、`"landscape"` 或 `"poster"`，选择 Qwen-Image；需要按坐标控制文字和物体的位置与大小，或生成界面原型时，用 `domain: "layout"` 或 `"ui mockup"`，选择 MOSS-Image（提示词需写完整描述，过短会导致主体变形）。每条路由可匹配的词见 agent manifest 的 `route_table[].selectors`。局部重绘和人物参考分别使用 `inpaint`、`face-reference`；需要姿势时加 `openpose-control`。
 
@@ -105,18 +102,14 @@ MOSS-Image 不接受任何图片输入，无法接入姿势。向不支持姿势
 | Anima Turbo、局部重绘与 Anima 人物参考 | `anima-turbo` |
 | Moody Anima Mix 与局部重绘 | `moody-anima-mix` |
 | Moody Desire Mix | `moody-desire-v30` |
-| Animagine XL 3.1 / NIKKE | `animagine-xl-3.1-nsfw` |
 | JANKU v7.77 | `janku-illustrious` |
 | JANKU v5.0 | `janku-v5-illustrious` |
 | One Obsession v24 | `one-obsession` |
 | DeepSeek 鲸鱼娘 LoRA（需 `CIVITAI_TOKEN`） | `deepseek-whale-girl` |
-| Claude / ChatGPT / 千问 / Gemini 娘 LoRA 及 GLM / Grok / Kimi 娘共用的 aigirls LoRA（五个，需 `CIVITAI_TOKEN`） | `ai-agent-girls` |
-| SDXL 人物参考附加组件 | `ipadapter-face-sdxl` |
+| ChatGPT / 千问 / Gemini 娘 LoRA 及其余 AI 娘（DeepSeek 除外）共用的 AI 娘合集 LoRA v2.5（四个，需 `CIVITAI_TOKEN`） | `ai-agent-girls` |
 | SDXL / Illustrious 姿势接入（Xinsir OpenPose ControlNet） | `controlnet-openpose-sdxl` |
 | Anima 姿势接入（Anima Control Pose Preview-2，非商用权重） | `anima-control-pose` |
 | 姿势骨架提取与人物参考的人脸裁剪（DWPose，所有姿势请求和人物参考都需要） | `pose` |
-
-SDXL 人物参考还需要 Animagine XL 3.1 基础模型，可通过 `animagine-xl-3.1-nsfw` Profile 安装。
 
 Qwen-Image-2.1 的两条路由使用官方 Qwen-Image-2.1-Turbo BF16 扩散模型（Comfy-Org 重新打包，8 步、CFG 1、模板中的固定采样表），配套 Qwen3VL INT8 文本编码器与 BF16 VAE（来自 SHA-256 一致的 puzhen 镜像）。基础模型本身可以生成成人内容，因此不再叠加 uncensored LoRA，也不再接受 `loras`、`steps`、`sampler_name` 和 `scheduler` 参数。4090 上 1024×1024 文生图约 6.5 秒，单图编辑约 9 秒，大部分为采样。原 Q4_K_M GGUF 与 LoRA 保留在本地作回滚，不再被命名工作流加载。替换的原因与依据见 [设计决定](docs/decisions.md)。
 

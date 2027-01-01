@@ -9,8 +9,8 @@
   "2": {
     "class_type": "LoraLoaderModelOnly",
     "inputs": {
-      "lora_name": "AI_Girls_aiseaK_Anima2B.safetensors",
-      "strength_model": 1.0,
+      "lora_name": "AI_Girls_aiseaK_v2_5_Anima2B.safetensors",
+      "strength_model": 0.8,
       "model": [
         "1",
         0
@@ -44,7 +44,7 @@
   "6": {
     "class_type": "CLIPTextEncode",
     "inputs": {
-      "text": "masterpiece, best quality, aigirls, aigirls（glm）, 1girl, solo, adult, black hair, very long hair, black eyes, fox ears, fox tail, sleep mask, Z hair ornament, hair bell, white lace headdress, tassel, white blouse, frilled sleeves, frilled collar, black ribbon, black corset, white gem, chain, black long skirt, frills, white pleated skirt, white lace-up boots, sitting, bookshelf, book, indoors, looking at viewer, light smile",
+      "text": "masterpiece, best quality, glm, 1girl, solo, adult, black hair, very long hair, black eyes, fox ears, fox tail, sleep mask, Z hair ornament, hair bell, white lace headdress, tassel, white blouse, frilled sleeves, frilled collar, black ribbon, black corset, white gem, chain, black long skirt, frills, white pleated skirt, white lace-up boots, sitting, bookshelf, book, indoors, looking at viewer, light smile",
       "clip": [
         "4",
         0

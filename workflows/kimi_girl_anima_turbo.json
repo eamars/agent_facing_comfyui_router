@@ -9,8 +9,8 @@
   "2": {
     "class_type": "LoraLoaderModelOnly",
     "inputs": {
-      "lora_name": "AI_Girls_aiseaK_Anima2B.safetensors",
-      "strength_model": 1.0,
+      "lora_name": "AI_Girls_aiseaK_v2_5_Anima2B.safetensors",
+      "strength_model": 0.8,
       "model": [
         "1",
         0
@@ -44,7 +44,7 @@
   "6": {
     "class_type": "CLIPTextEncode",
     "inputs": {
-      "text": "masterpiece, best quality, aigirls, aigirls（kimi）, 1girl, solo, adult, white hair, very long hair, wavy hair, gradient hair, light blue hair tips, blue eyes, maid headdress, navy hair bow, crescent hair ornament, letter K pendant, white frilled blouse, long sleeves, navy corset, navy starry cloak, star print, white layered skirt, frilled skirt, white pantyhose, navy high heels, standing, looking at viewer, light smile, night sky, starry sky",
+      "text": "masterpiece, best quality, kimi, 1girl, solo, adult, white hair, very long hair, wavy hair, gradient hair, light blue hair tips, blue eyes, maid headdress, navy hair bow, crescent hair ornament, letter K pendant, white frilled blouse, long sleeves, navy corset, navy starry cloak, star print, white layered skirt, frilled skirt, white pantyhose, navy high heels, standing, looking at viewer, light smile, night sky, starry sky",
       "clip": [
         "4",
         0

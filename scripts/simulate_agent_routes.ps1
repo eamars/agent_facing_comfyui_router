@@ -1,7 +1,7 @@
 [CmdletBinding()]
 param(
     [string]$BaseUrl = 'http://127.0.0.1:8191',
-    [string]$FixturePath = (Join-Path $PSScriptRoot '..\workflows\agent_route_simulation_10.json')
+    [string]$FixturePath = (Join-Path $PSScriptRoot '..\workflows\agent_route_simulation.json')
 )
 
 $ErrorActionPreference = 'Stop'

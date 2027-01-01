@@ -1,6 +1,6 @@
 [CmdletBinding()]
 param(
-    [ValidateSet('qwen-image-2.1', 'moody-desire-v30', 'moody-anima-mix', 'anima-turbo', 'animagine-xl-3.1-nsfw', 'janku-illustrious', 'janku-v5-illustrious', 'one-obsession', 'deepseek-whale-girl', 'ai-agent-girls', 'ipadapter-face-sdxl', 'controlnet-openpose-sdxl', 'anima-control-pose', 'pose', 'upscale', 'moss-image-sft', 'all')]
+    [ValidateSet('qwen-image-2.1', 'moody-desire-v30', 'moody-anima-mix', 'anima-turbo', 'janku-illustrious', 'janku-v5-illustrious', 'one-obsession', 'deepseek-whale-girl', 'ai-agent-girls', 'controlnet-openpose-sdxl', 'anima-control-pose', 'pose', 'upscale', 'moss-image-sft', 'all')]
     [string]$Profile = 'moody-desire-v30'
 )
 
@@ -157,29 +157,6 @@ $AssetSets = @{
             Sha256 = '63FF380D3E424F93E6FBCA5CC8E74EEED882E96FD6BE2B7728AED308F3AD1513'
         }
     )
-    'animagine-xl-3.1-nsfw' = @(
-        [pscustomobject]@{
-            Name = 'Animagine XL 3.1 SDXL checkpoint'
-            Url = 'https://huggingface.co/cagliostrolab/animagine-xl-3.1/resolve/main/animagine-xl-3.1.safetensors?download=true'
-            Path = (Join-Path $ModelRoot 'checkpoints\Animagine_XL_3.1.safetensors')
-            Bytes = [int64]6938325776
-            Sha256 = 'E3C47AEDB06418C6C331443CD89F2B3B3B34B7ED2102A3D4C4408A8D35AAD6B0'
-        },
-        [pscustomobject]@{
-            Name = 'NIKKE Goddess of Victory profile Animagine/SDXL LoRA'
-            Url = 'https://huggingface.co/Muapi/nikke-goddess-of-victory-profile-concept-lora-animagine/resolve/main/nikke-goddess-of-victory-profile-concept-lora-animagine.safetensors?download=true'
-            Path = (Join-Path $ModelRoot 'loras\NIKKES_GoddessOfVictory_Concept.safetensors')
-            Bytes = [int64]57430604
-            Sha256 = 'B1873E7F09FEBFB8DBF4F8931F6CF62BDA7C74D719BB96797672A9F9792EE50F'
-        },
-        [pscustomobject]@{
-            Name = 'Rapi NIKKE Pony-XL/SDXL-shaped LoRA (Civitai version 427079)'
-            Url = 'https://civitai.com/api/download/models/427079?fileId=348255'
-            Path = (Join-Path $ModelRoot 'loras\NIKKES_Rapi.safetensors')
-            Bytes = [int64]114474060
-            Sha256 = 'FE9F99F0C9908673C3F5B227C91BCCD7744FC3FCC95A4ED1E3842F44A82B55A0'
-        }
-    )
     'janku-illustrious' = @(
         [pscustomobject]@{
             Name = 'JANKU v7.77 canonical Illustrious/SDXL checkpoint (janxd, Civitai model 1277670, version 2786084)'
@@ -218,14 +195,7 @@ $AssetSets = @{
         }
     )
     'ai-agent-girls' = @(
-        # Claude, ChatGPT, Qwen, Gemini, GLM, Grok and Kimi girl LoRAs; Civitai-only, set CIVITAI_TOKEN before downloading.
-        [pscustomobject]@{
-            Name = 'Claude girl Anima 2B LoRA (siling40, Civitai model 2972520, version 3368645)'
-            Url = 'https://civitai.com/api/download/models/3368645'
-            Path = (Join-Path $ModelRoot 'loras\Claude_Girl_OrsScholar_Anima2B.safetensors')
-            Bytes = [int64]91869600
-            Sha256 = '21986AFC5D6731A9985920318B1DC811E00D34C371ED0813E5949A554BE6BECF'
-        },
+        # ChatGPT, Qwen and Gemini girl LoRAs, and the shared AI girls LoRA for every other character except DeepSeek; Civitai-only, set CIVITAI_TOKEN before downloading.
         [pscustomobject]@{
             Name = 'ChatGPT dragon girl Anima 2B LoRA (Ptilopsism, Civitai model 2871688, version 3244620)'
             Url = 'https://civitai.com/api/download/models/3244620'
@@ -248,27 +218,11 @@ $AssetSets = @{
             Sha256 = 'B2825DDB36FAA22168507D3CED7327E6FD81586D46FAD70E24048221C688CC08'
         },
         [pscustomobject]@{
-            Name = 'AI girls multi-character Anima 2B LoRA for GLM, Grok and Kimi (aiseaK, Civitai model 3031455, version 3443876)'
-            Url = 'https://civitai.com/api/download/models/3443876'
-            Path = (Join-Path $ModelRoot 'loras\AI_Girls_aiseaK_Anima2B.safetensors')
-            Bytes = [int64]138725688
-            Sha256 = 'F6495A514A7288DAD0151C5CB472D338C24D914B16679BB1520F8F36467D16B0'
-        }
-    )
-    'ipadapter-face-sdxl' = @(
-        [pscustomobject]@{
-            Name = 'IPAdapter Plus Face SDXL ViT-H adapter'
-            Url = 'https://huggingface.co/h94/IP-Adapter/resolve/main/sdxl_models/ip-adapter-plus-face_sdxl_vit-h.safetensors?download=true'
-            Path = (Join-Path $ModelRoot 'ipadapter\ip-adapter-plus-face_sdxl_vit-h.safetensors')
-            Bytes = [int64]847517512
-            Sha256 = '677AD8860204F7D0BFBA12D29E6C31DED9BEEFDF3E4BBD102518357D31A292C1'
-        },
-        [pscustomobject]@{
-            Name = 'IPAdapter SDXL face CLIP ViT-H image encoder'
-            Url = 'https://huggingface.co/h94/IP-Adapter/resolve/main/models/image_encoder/model.safetensors?download=true'
-            Path = (Join-Path $ModelRoot 'clip_vision\CLIP-ViT-H-14-laion2B-s32B-b79K.safetensors')
-            Bytes = [int64]2528373448
-            Sha256 = '6CA9667DA1CA9E0B0F75E46BB030F7E011F44F86CBFB8D5A36590FCD7507B030'
+            Name = 'AI girls v2.5 multi-character Anima 2B LoRA (aiseaK, Civitai model 3031455, version 3537982)'
+            Url = 'https://civitai.com/api/download/models/3537982?fileId=3461506'
+            Path = (Join-Path $ModelRoot 'loras\AI_Girls_aiseaK_v2_5_Anima2B.safetensors')
+            Bytes = [int64]139022520
+            Sha256 = '816C94A716FFA35B2D1B2D0D7388BF19D3B5648421C43F4E7886FD5C01D535D1'
         }
     )
     'controlnet-openpose-sdxl' = @(
@@ -346,7 +300,7 @@ function Download-Verified($Asset) {
     Write-Host ("[verified] {0}  {1:N2} GB  SHA256 {2}" -f $Asset.Path, ($size / 1GB), $actual)
 }
 
-$profiles = if ($Profile -eq 'all') { @('moody-desire-v30', 'moody-anima-mix', 'anima-turbo', 'animagine-xl-3.1-nsfw', 'janku-illustrious', 'janku-v5-illustrious', 'one-obsession', 'deepseek-whale-girl', 'ai-agent-girls', 'ipadapter-face-sdxl', 'controlnet-openpose-sdxl', 'anima-control-pose', 'pose', 'upscale', 'qwen-image-2.1', 'moss-image-sft') } else { @($Profile) }
+$profiles = if ($Profile -eq 'all') { @('moody-desire-v30', 'moody-anima-mix', 'anima-turbo', 'janku-illustrious', 'janku-v5-illustrious', 'one-obsession', 'deepseek-whale-girl', 'ai-agent-girls', 'controlnet-openpose-sdxl', 'anima-control-pose', 'pose', 'upscale', 'qwen-image-2.1', 'moss-image-sft') } else { @($Profile) }
 foreach ($profile in $profiles) {
     Write-Host "=== model profile: $profile ==="
     foreach ($asset in $AssetSets[$profile]) { Download-Verified $asset }

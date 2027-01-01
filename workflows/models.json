@@ -338,7 +338,7 @@
           "Anima"
         ],
         "known_limits": [
-          "No dedicated DeepSeek whale girl or NIKKE identity adapter is bundled; route those explicit domains to their specialized workflows."
+          "No dedicated DeepSeek whale girl identity adapter is bundled; route that explicit domain to its specialized workflow."
         ]
       },
       "source": {
@@ -860,463 +860,6 @@
       }
     },
     {
-      "id": "animagine-xl-3.1-checkpoint",
-      "name": "Animagine XL 3.1",
-      "kind": "checkpoint",
-      "status": "installed",
-      "routeable": true,
-      "family": "sdxl-anime",
-      "architecture": "sdxl",
-      "base_model": "SDXL 1.0",
-      "precision": "fp16",
-      "tensor_dtypes": [
-        "F16"
-      ],
-      "description": "Anime-focused SDXL checkpoint used by the NIKKE, SDXL face-reference and OpenPose routes.",
-      "required_file": "models/checkpoints/Animagine_XL_3.1.safetensors",
-      "capabilities": {
-        "domains": [
-          "anime",
-          "character-illustration",
-          "nikke"
-        ],
-        "input_types": [
-          "text",
-          "image"
-        ],
-        "input_modes": [
-          "text-to-image",
-          "image-to-image"
-        ],
-        "output_types": [
-          "image",
-          "latent"
-        ],
-        "styles": [
-          "anime",
-          "cel-shaded",
-          "gacha illustration",
-          "danbooru"
-        ],
-        "prompt_dialect": "danbooru-tags",
-        "natural_language": false,
-        "character_identity": "base style; identity normally comes from tags or an adapter",
-        "style_strength": "strong for anime",
-        "outfit_strength": "medium through tags",
-        "composition_strength": "medium through tags"
-      },
-      "prompting": {
-        "dialect": "comma-separated Danbooru-style tags",
-        "trigger_words": [],
-        "negative_prompt_supported": true,
-        "recommended_structure": [
-          "quality",
-          "subject count",
-          "character",
-          "series",
-          "appearance",
-          "pose",
-          "camera",
-          "scene",
-          "lighting"
-        ],
-        "notes": [
-          "Use the adapter profile to supply identity and series-specific trigger hints."
-        ]
-      },
-      "compatibility": {
-        "workflow_families": [
-          "sdxl"
-        ],
-        "adapter_families": [
-          "sdxl",
-          "animagine31",
-          "sdxl-locon"
-        ],
-        "known_limits": [
-          "Pony-only and Illustrious-only adapters require a separate compatible route."
-        ]
-      },
-      "source": {
-        "url": "https://huggingface.co/cagliostrolab/animagine-xl-3.1",
-        "type": "Hugging Face"
-      },
-      "validation": {
-        "status": "verified-by-runtime-probe",
-        "scope": "stacked-with-LoRAs-and-native-latent-I2I-graphs",
-        "probes": [
-          {
-            "mode": "text-to-image-with-NIKKE-adapters",
-            "status": "success",
-            "job_id": "279f3041-cc14-431e-a24d-357ddb4e3bcd",
-            "prompt_class": "sfw"
-          },
-          {
-            "mode": "image-to-image-with-NIKKE-adapters-native-graph",
-            "status": "success",
-            "job_id": "7261d666-1199-43e0-a3b0-61976c54d48c",
-            "prompt_class": "sfw"
-          },
-          {
-            "mode": "image-to-image-with-NIKKE-adapters-named-API",
-            "status": "success",
-            "job_id": "548c1c01-f453-4af1-a08b-17aa8703f6c2",
-            "prompt_class": "sfw"
-          }
-        ],
-        "visual_fidelity": "not benchmarked as a general identity or style metric"
-      },
-      "route_roles": [
-        "anime-base",
-        "nikke-base"
-      ],
-      "file_sizes": {
-        "models/checkpoints/Animagine_XL_3.1.safetensors": 6938325776
-      }
-    },
-    {
-      "id": "nikke-profile-animagine-xl",
-      "name": "NIKKE Goddess of Victory Concept — Animagine/SDXL",
-      "kind": "lora",
-      "status": "installed",
-      "routeable": true,
-      "family": "nikke-profile",
-      "architecture": "sdxl",
-      "base_model": "Animagine XL 3.1 / SDXL",
-      "precision": "fp16",
-      "tensor_dtypes": [
-        "F16"
-      ],
-      "description": "NIKKE profile adapter intended to establish the series visual vocabulary.",
-      "required_file": "models/loras/NIKKES_GoddessOfVictory_Concept.safetensors",
-      "capabilities": {
-        "domains": [
-          "nikke",
-          "goddess-of-victory-nikke"
-        ],
-        "input_types": [
-          "conditioning"
-        ],
-        "input_modes": [
-          "adapter-conditioning"
-        ],
-        "output_types": [
-          "adapted-conditioning"
-        ],
-        "characters": [
-          "NIKKE universe"
-        ],
-        "prompt_dialect": "danbooru-tags",
-        "identity_strength": "series/profile-level, not a single-character identity",
-        "style_strength": "strong when paired with Animagine/SDXL"
-      },
-      "prompting": {
-        "dialect": "Danbooru-style tags",
-        "trigger_words": [
-          "IncrsNikkeProfile"
-        ],
-        "recommended_strength": 0.9,
-        "notes": [
-          "Place the trigger with the series and character tags; the adapter does not select a character by itself."
-        ]
-      },
-      "compatibility": {
-        "workflow_families": [
-          "sdxl"
-        ],
-        "base_models": [
-          "Animagine XL 3.1",
-          "SDXL anime checkpoints"
-        ],
-        "known_limits": [
-          "Strength and fidelity vary across non-Animagine SDXL checkpoints."
-        ]
-      },
-      "source": {
-        "url": "https://huggingface.co/Muapi/nikke-goddess-of-victory-profile-concept-lora-animagine",
-        "type": "Hugging Face"
-      },
-      "validation": {
-        "status": "verified-by-runtime-probe",
-        "scope": "Animagine-NIKKE-stack",
-        "probes": [
-          {
-            "mode": "adapter-load-and-generation",
-            "status": "success",
-            "job_id": "6156bd9b-03a6-4cf9-8f4b-dcb6844d85a9",
-            "prompt_class": "sfw",
-            "adapter_strength": 0.9
-          }
-        ]
-      },
-      "route_roles": [
-        "nikke-profile"
-      ],
-      "file_sizes": {
-        "models/loras/NIKKES_GoddessOfVictory_Concept.safetensors": 57430604
-      }
-    },
-    {
-      "id": "nikke-rapi-pony-sdxl",
-      "name": "NIKKE Rapi — Pony/SDXL-shaped adapter",
-      "kind": "lora",
-      "status": "installed",
-      "routeable": true,
-      "family": "nikke-character",
-      "architecture": "sdxl-pony-shaped",
-      "base_model": "Pony XL / compatible SDXL-shaped checkpoints",
-      "precision": "fp16",
-      "tensor_dtypes": [
-        "F16"
-      ],
-      "description": "Rapi character adapter currently aliased into the Animagine workflow.",
-      "required_file": "models/loras/NIKKES_Rapi.safetensors",
-      "capabilities": {
-        "domains": [
-          "nikke",
-          "goddess-of-victory-nikke"
-        ],
-        "input_types": [
-          "conditioning"
-        ],
-        "input_modes": [
-          "adapter-conditioning"
-        ],
-        "output_types": [
-          "adapted-conditioning"
-        ],
-        "characters": [
-          "Rapi",
-          "拉毗",
-          "ラピ"
-        ],
-        "outfits": [
-          "default",
-          "swimsuit",
-          "rapidef",
-          "rapiswim",
-          "rapirnd"
-        ],
-        "prompt_dialect": "danbooru-tags",
-        "identity_strength": "character-specific when the correct trigger is used",
-        "outfit_strength": "trigger-dependent",
-        "style_strength": "medium"
-      },
-      "prompting": {
-        "dialect": "Danbooru-style tags with one outfit trigger",
-        "trigger_words": [
-          "rapidef",
-          "rapiswim",
-          "rapirnd"
-        ],
-        "recommended_strength": 0.8,
-        "notes": [
-          "Choose one outfit trigger; do not combine all outfit triggers in one request."
-        ]
-      },
-      "compatibility": {
-        "workflow_families": [
-          "sdxl"
-        ],
-        "base_models": [
-          "Animagine XL 3.1 with empirical compatibility",
-          "Pony XL-shaped SDXL routes"
-        ],
-        "known_limits": [
-          "This is not a legacy SD 1.5 Rapi adapter; identity fidelity on Animagine is not guaranteed.",
-          "Disabled by default in the Animagine route; use only as an explicit cross-family experiment."
-        ]
-      },
-      "source": {
-        "url": "https://civitai.com/models/382624",
-        "type": "Civitai"
-      },
-      "validation": {
-        "status": "verified-by-runtime-probe",
-        "scope": "Animagine-NIKKE-stack",
-        "probes": [
-          {
-            "mode": "adapter-load-and-generation",
-            "status": "success",
-            "job_id": "181145d3-f8d7-4104-9833-ccebf39729dc",
-            "prompt_class": "sfw",
-            "adapter_strength": 0.8
-          },
-          {
-            "mode": "adapter-load-with-profile",
-            "status": "success",
-            "job_id": "279f3041-cc14-431e-a24d-357ddb4e3bcd",
-            "prompt_class": "sfw"
-          }
-        ],
-        "visual_fidelity": "cross-family compatibility is empirical, not a benchmark"
-      },
-      "route_roles": [
-        "nikke-character-rapi"
-      ],
-      "file_sizes": {
-        "models/loras/NIKKES_Rapi.safetensors": 114474060
-      }
-    },
-    {
-      "id": "ipadapter-plus-face-sdxl-vith",
-      "name": "IPAdapter Plus Face — SDXL ViT-H",
-      "kind": "ip-adapter",
-      "status": "installed",
-      "routeable": true,
-      "family": "sdxl-ipadapter",
-      "architecture": "sdxl",
-      "base_model": "SDXL 1.0",
-      "precision": "fp16",
-      "tensor_dtypes": [
-        "F16"
-      ],
-      "description": "Official IPAdapter Plus Face SDXL adapter selected for face-centric reference conditioning without InsightFace or a FaceID LoRA.",
-      "required_file": "models/ipadapter/ip-adapter-plus-face_sdxl_vit-h.safetensors",
-      "capabilities": {
-        "domains": [
-          "general",
-          "anime",
-          "blue-archive",
-          "nikke",
-          "character-illustration"
-        ],
-        "input_types": [
-          "image",
-          "face"
-        ],
-        "input_modes": [
-          "face-reference"
-        ],
-        "output_types": [
-          "model-conditioning"
-        ],
-        "reference_scope": "face-centric reference; not a pixel-locked identity recognizer",
-        "identity_strength": "medium for a clear single-face portrait",
-        "style_strength": "low-to-medium",
-        "composition_strength": "low",
-        "outfit_strength": "low",
-        "pose_strength": "low",
-        "natural_language": false,
-        "prompt_dialect": "danbooru-tags"
-      },
-      "prompting": {
-        "dialect": "short-to-structured SDXL anime tags",
-        "trigger_words": [],
-        "negative_prompt_supported": true,
-        "notes": [
-          "Describe the requested character, outfit, pose and scene in the prompt; the face reference is an additional face-centric conditioning signal."
-        ]
-      },
-      "compatibility": {
-        "workflow_families": [
-          "sdxl-ipadapter"
-        ],
-        "base_models": [
-          "Animagine XL 3.1",
-          "SDXL anime checkpoints"
-        ],
-        "adapter_families": [
-          "sdxl-ipadapter"
-        ],
-        "known_limits": [
-          "This Plus Face adapter is not FaceID; it does not use InsightFace embeddings and may still change identity, hair or expression when the prompt conflicts with the reference."
-        ]
-      },
-      "source": {
-        "url": "https://github.com/comfyorg/comfyui-ipadapter",
-        "model_url": "https://huggingface.co/h94/IP-Adapter/blob/main/sdxl_models/ip-adapter-plus-face_sdxl_vit-h.safetensors",
-        "type": "GitHub + Hugging Face",
-        "sha256": "677AD8860204F7D0BFBA12D29E6C31DED9BEEFDF3E4BBD102518357D31A292C1"
-      },
-      "validation": {
-        "status": "verified-by-runtime-probe",
-        "scope": "named-API face-reference route",
-        "probes": [
-          {
-            "mode": "loaded-by-face-reference-named-API",
-            "status": "success",
-            "job_id": "b8f04679-0c13-4d12-b5e4-f196985d22a1",
-            "prompt_class": "sfw"
-          }
-        ],
-        "visual_fidelity": "Not established until an SFW route probe completes; the API exposes the adapter's documented conditioning scope rather than promising exact likeness."
-      },
-      "route_roles": [
-        "face-reference-adapter"
-      ],
-      "file_sizes": {
-        "models/ipadapter/ip-adapter-plus-face_sdxl_vit-h.safetensors": 847517512
-      }
-    },
-    {
-      "id": "clip-vision-vit-h-ipadapter",
-      "name": "CLIP Vision ViT-H — IPAdapter SDXL dependency",
-      "kind": "clip-vision",
-      "status": "installed",
-      "routeable": true,
-      "family": "sdxl-ipadapter",
-      "architecture": "clip-vit-h",
-      "base_model": "IPAdapter SDXL",
-      "precision": "fp32",
-      "tensor_dtypes": [
-        "F32"
-      ],
-      "description": "Matching CLIP Vision ViT-H encoder used by the IPAdapter Unified Loader face preset.",
-      "required_file": "models/clip_vision/CLIP-ViT-H-14-laion2B-s32B-b79K.safetensors",
-      "capabilities": {
-        "input_types": [
-          "image"
-        ],
-        "input_modes": [
-          "vision-encoding"
-        ],
-        "output_types": [
-          "image-embedding"
-        ],
-        "prompt_relevance": "none"
-      },
-      "prompting": {
-        "dialect": "not applicable",
-        "trigger_words": []
-      },
-      "compatibility": {
-        "workflow_families": [
-          "sdxl-ipadapter"
-        ],
-        "base_models": [
-          "IPAdapter Plus Face SDXL"
-        ],
-        "known_limits": [
-          "This is a dependency of the face route, not a standalone image-generation model."
-        ]
-      },
-      "source": {
-        "url": "https://github.com/comfyorg/comfyui-ipadapter",
-        "model_url": "https://huggingface.co/h94/IP-Adapter/blob/main/models/image_encoder/model.safetensors",
-        "type": "GitHub + Hugging Face",
-        "sha256": "6CA9667DA1CA9E0B0F75E46BB030F7E011F44F86CBFB8D5A36590FCD7507B030"
-      },
-      "validation": {
-        "status": "verified-by-runtime-probe",
-        "scope": "IPAdapter face route dependency",
-        "probes": [
-          {
-            "mode": "loaded-by-face-reference-named-API",
-            "status": "success",
-            "job_id": "b8f04679-0c13-4d12-b5e4-f196985d22a1",
-            "prompt_class": "sfw"
-          }
-        ]
-      },
-      "route_roles": [
-        "face-reference-dependency"
-      ],
-      "file_sizes": {
-        "models/clip_vision/CLIP-ViT-H-14-laion2B-s32B-b79K.safetensors": 2528373448
-      }
-    },
-    {
       "id": "controlnet-openpose-sdxl-xinsir",
       "name": "Xinsir ControlNet OpenPose SDXL 1.0",
       "kind": "controlnet",
@@ -1336,7 +879,6 @@
           "general",
           "anime",
           "blue-archive",
-          "nikke",
           "character-illustration"
         ],
         "input_types": [
@@ -1371,11 +913,9 @@
       "compatibility": {
         "workflow_families": [
           "sdxl",
-          "sdxl-illustrious",
-          "sdxl-ipadapter"
+          "sdxl-illustrious"
         ],
         "base_models": [
-          "Animagine XL 3.1",
           "Illustrious/NoobAI checkpoints (JANKU, One Obsession)"
         ],
         "adapter_families": [
@@ -1698,7 +1238,6 @@
           "anime",
           "anime-portrait",
           "blue-archive",
-          "nikke",
           "character-illustration"
         ],
         "input_types": [
@@ -1796,7 +1335,6 @@
           "general",
           "anime",
           "blue-archive",
-          "nikke",
           "character-illustration"
         ],
         "input_types": [
@@ -2370,99 +1908,6 @@
       }
     },
     {
-      "id": "claude-girl-anima-lora",
-      "name": "Claude girl — Anima 2B LoRA (siling40)",
-      "kind": "lora",
-      "status": "installed",
-      "routeable": true,
-      "family": "claude-girl-character",
-      "architecture": "anima",
-      "base_model": "Anima Base v1.0 (2B)",
-      "precision": "fp16",
-      "tensor_dtypes": [
-        "F16"
-      ],
-      "description": "Character LoRA of the Claude girl (375 training images). Design: Claude-chan / 'ors scholar': very long orange hair, orange eyes, orange flower and black bow in her hair, white scholar dress with black corset, white capelet and gold chain.",
-      "capabilities": {
-        "domains": [
-          "claude girl anima"
-        ],
-        "input_types": [
-          "conditioning"
-        ],
-        "input_modes": [
-          "adapter-conditioning"
-        ],
-        "output_types": [
-          "adapted-conditioning"
-        ],
-        "characters": [
-          "Claude girl",
-          "Claude娘",
-          "Claude 娘",
-          "Claude-chan"
-        ],
-        "outfits": [
-          "white dress, black corset, white capelet, gold chain, long skirt"
-        ],
-        "styles": [
-          "anime",
-          "character illustration"
-        ],
-        "identity_strength": "character-specific when the trigger is included"
-      },
-      "prompting": {
-        "trigger_words": [
-          "ors scholar"
-        ],
-        "recommended_strength": 1.0,
-        "notes": [
-          "Identity tags: ors scholar, 1girl, solo, adult, orange hair, very long hair, orange eyes, hair flower, orange flower, black hair bow"
-        ]
-      },
-      "compatibility": {
-        "workflow_families": [
-          "anima"
-        ],
-        "base_models": [
-          "Anima"
-        ],
-        "known_limits": [
-          "Anima 2B only."
-        ]
-      },
-      "source": {
-        "url": "https://civitai.com/models/2972520?modelVersionId=3368645",
-        "type": "Civitai",
-        "creator": "siling40",
-        "model_version_id": 3368645,
-        "file_name": "misc_claude.safetensors",
-        "bytes": 91869600,
-        "sha256": "21986AFC5D6731A9985920318B1DC811E00D34C371ED0813E5949A554BE6BECF",
-        "license_note": "Fan-made design, not affiliated with Anthropic; non-commercial use only."
-      },
-      "validation": {
-        "status": "verified-by-runtime-probe",
-        "scope": "adapter load and SFW identity generation",
-        "probes": [
-          {
-            "mode": "adapter-load-and-identity-generation",
-            "status": "success",
-            "prompt_class": "sfw",
-            "date": "2026-10-25",
-            "adapter_strength": 1.0
-          }
-        ]
-      },
-      "required_file": "models/loras/Claude_Girl_OrsScholar_Anima2B.safetensors",
-      "route_roles": [
-        "claude-girl-character"
-      ],
-      "file_sizes": {
-        "models/loras/Claude_Girl_OrsScholar_Anima2B.safetensors": 91869600
-      }
-    },
-    {
       "id": "chatgpt-girl-anima-lora",
       "name": "ChatGPT dragon girl — Anima 2B LoRA (Ptilopsism)",
       "kind": "lora",
@@ -2743,23 +2188,31 @@
     },
     {
       "id": "ai-girls-aiseak-anima-lora",
-      "name": "AI girls — multi-character Anima 2B LoRA (aiseaK)",
+      "name": "AI girls v2.5 — multi-character Anima 2B LoRA (aiseaK)",
       "kind": "lora",
       "status": "installed",
       "routeable": true,
       "family": "ai-girls-character",
       "architecture": "anima",
       "base_model": "Anima Base v1.0 (2B)",
-      "precision": "fp16",
+      "precision": "bf16",
       "tensor_dtypes": [
-        "F16"
+        "BF16"
       ],
-      "description": "Multi-character LoRA of AI-mascot girls (DeepSeek, Grok, GPT, Claude, Gemini, Kimi, GLM, Qwen), each behind its own trigger 'aigirls（name）'. Routed here for GLM, Grok and Kimi, whose designs it matches against the public setting sheets; the other girls keep their dedicated LoRAs.",
+      "description": "Multi-character LoRA of 15 AI-mascot girls, each behind her own plain-name trigger. Routed here for Claude, GLM, Grok, Kimi, Llama, New Bing, Wenxin, MiniMax, OpenCode, MiMo, Seedance; DeepSeek, ChatGPT, Qwen and Gemini keep their dedicated LoRAs.",
       "capabilities": {
         "domains": [
+          "claude girl anima",
           "glm girl anima",
           "grok girl anima",
-          "kimi girl anima"
+          "kimi girl anima",
+          "llama girl anima",
+          "new bing girl anima",
+          "wenxin girl anima",
+          "minimax girl anima",
+          "opencode girl anima",
+          "mimo girl anima",
+          "seedance girl anima"
         ],
         "input_types": [
           "conditioning"
@@ -2771,17 +2224,30 @@
           "adapted-conditioning"
         ],
         "characters": [
+          "Claude girl",
           "GLM girl",
-          "GLM娘",
           "Grok girl",
-          "Grok娘",
           "Kimi girl",
-          "Kimi娘"
+          "Llama girl",
+          "New Bing girl",
+          "Wenxin girl",
+          "MiniMax girl",
+          "OpenCode girl",
+          "MiMo girl",
+          "Seedance girl"
         ],
         "outfits": [
+          "white dress, black corset, white capelet, black and orange overskirt, gold chain, long skirt",
           "white blouse, frilled sleeves, frilled collar, black ribbon, black corset, white gem, chain, black long skirt, frills, white pleated skirt, white lace-up boots",
           "black dress, wine red high collar, black lace choker, off shoulder, gold chain, frills, high-low skirt, red lining, black pantyhose",
-          "letter K pendant, white frilled blouse, long sleeves, navy corset, navy starry cloak, star print, white layered skirt, frilled skirt, white pantyhose, navy high heels"
+          "letter K pendant, white frilled blouse, long sleeves, navy corset, navy starry cloak, star print, white layered skirt, frilled skirt, white pantyhose, navy high heels",
+          "white hoodie, blue drawstring, pom pom, long white skirt, white shoes",
+          "blue jacket, blue pencil skirt, black necktie, black belt, name tag, white gloves, white thighhighs, black loafers",
+          "white dress, blue capelet, blue bow, frills, high-low skirt, white socks, blue shoes",
+          "white coat, pink trim, white shirt, pink lanyard, id card, brown plaid pencil skirt, white socks, sneakers",
+          "white dress, black collar, black zipper, sheer grey long skirt, thigh strap, white boots",
+          "orange jacket, white hoodie, black pleated skirt, single black thighhigh, orange sneakers",
+          "white crop top, blue collar, off-shoulder white jacket, lanyard, white pleated skirt, purple and teal overskirt, thigh strap, white boots"
         ],
         "styles": [
           "anime",
@@ -2791,15 +2257,23 @@
       },
       "prompting": {
         "trigger_words": [
-          "aigirls",
-          "aigirls（glm）",
-          "aigirls（grok）",
-          "aigirls（kimi）"
+          "claude",
+          "glm",
+          "grok",
+          "kimi",
+          "llama ai",
+          "new bing",
+          "wenxin",
+          "minmax",
+          "opencode",
+          "mimo",
+          "seedance"
         ],
-        "recommended_strength": 1.0,
+        "recommended_strength": 0.8,
         "notes": [
-          "Write both 'aigirls' and the character trigger with full-width parentheses, e.g. 'aigirls, aigirls（glm）'.",
-          "The author notes one LoRA cannot train every character perfectly; some features can slip."
+          "Use the plain trigger name; v1.0's 'aigirls（name）' form no longer applies.",
+          "The MiniMax trigger is spelled 'minmax'.",
+          "The author recommends this version for single characters."
         ]
       },
       "compatibility": {
@@ -2814,36 +2288,44 @@
         ]
       },
       "source": {
-        "url": "https://civitai.com/models/3031455?modelVersionId=3443876",
+        "url": "https://civitai.com/models/3031455?modelVersionId=3537982",
         "type": "Civitai",
         "creator": "aiseaK",
-        "model_version_id": 3443876,
-        "file_name": "aigrilsV1.0.safetensors",
-        "bytes": 138725688,
-        "sha256": "F6495A514A7288DAD0151C5CB472D338C24D914B16679BB1520F8F36467D16B0",
+        "model_version_id": 3537982,
+        "file_name": "aigrils V2.5.safetensors",
+        "bytes": 139022520,
+        "sha256": "816C94A716FFA35B2D1B2D0D7388BF19D3B5648421C43F4E7886FD5C01D535D1",
         "license_note": "Civitai license allows use without credit and commercial image use; fan-made designs, not affiliated with the AI companies."
       },
       "validation": {
         "status": "verified-by-runtime-probe",
-        "scope": "adapter load and SFW identity generation for GLM, Grok and Kimi",
+        "scope": "adapter load and SFW design check for all routed characters",
         "probes": [
           {
             "mode": "adapter-load-and-identity-generation",
             "status": "success",
             "prompt_class": "sfw",
-            "date": "2026-11-03",
-            "adapter_strength": 1.0
+            "date": "2027-01-01",
+            "adapter_strength": 0.8
           }
         ]
       },
-      "required_file": "models/loras/AI_Girls_aiseaK_Anima2B.safetensors",
+      "required_file": "models/loras/AI_Girls_aiseaK_v2_5_Anima2B.safetensors",
       "route_roles": [
+        "claude-girl-character",
         "glm-girl-character",
         "grok-girl-character",
-        "kimi-girl-character"
+        "kimi-girl-character",
+        "llama-girl-character",
+        "bing-girl-character",
+        "wenxin-girl-character",
+        "minimax-girl-character",
+        "opencode-girl-character",
+        "mimo-girl-character",
+        "seedance-girl-character"
       ],
       "file_sizes": {
-        "models/loras/AI_Girls_aiseaK_Anima2B.safetensors": 138725688
+        "models/loras/AI_Girls_aiseaK_v2_5_Anima2B.safetensors": 139022520
       }
     }
   ]

@@ -95,7 +95,7 @@ def main() -> None:
             ({"domain": "大肥鱼"}, "deepseek-whale-girl-anima-turbo"),
             ({"domain": "bathroom"}, "anima-turbo-v1-1"),
             ({"domain": "anime", "input_mode": "inpaint"}, "anima-turbo-inpaint"),
-            ({"domain": "anime", "input_mode": "face-reference", "family": "sdxl-ipadapter"}, "sdxl-face-reference-ipadapter"),
+            ({"domain": "anime", "input_mode": "face-reference", "family": "anima-ipadapter"}, "anima-turbo-face-reference-ipadapter"),
             ({"domain": "deepseek", "content_mode": "nsfw"}, "deepseek-whale-girl-anima-turbo"),  # deprecated, ignored
             ({"domain": "anime", "style": "mainstream anime"}, "janku-illustrious"),
         ]

@@ -613,7 +613,7 @@ def _fit_inputs(entry: dict[str, Any], parameters: dict[str, Any], image_info: d
             target = _fit_size(*size, max_pixels=MAX_INPUT_PIXELS)
         crop = None
         if name == "face_image" and fit_mode != "none":
-            # Both face adapters see the whole frame (SDXL: a centre square; Anima: letterboxed), so a full-body
+            # The face adapter sees the whole frame, letterboxed, so a full-body
             # reference reaches them without a usable face. Crop to the head DWPose finds.
             box = pose_addon.face_box(parameters[name])
             crop = _face_crop(size, box) if box else None
@@ -1584,7 +1584,8 @@ def _agent_manifest(catalog: dict[str, Any]) -> dict[str, Any]:
                    "call. When the selected route has prompting.content_lines, add its 'explicit' or 'safe' line to the "
                    "prompt. Explicit images must show adults.",
         "characters": "The AI-mascot character routes (domains 'deepseek', 'claude girl', 'chatgpt', 'qwen girl', "
-                      "'gemini girl', 'glm girl', 'grok girl', 'kimi girl' and aliases such as 大肥鱼, Claude娘, 千问娘, "
+                      "'gemini girl', 'glm girl', 'grok girl', 'kimi girl', 'llama girl', 'bing girl', 'wenxin girl', "
+                      "'minimax girl', 'opencode girl', 'mimo girl', 'seedance girl' and aliases such as 大肥鱼, Claude娘, 千问娘, "
                       "哈基米, 智谱娘, Grok娘, Kimi娘) carry a character LoRA whose trigger draws her canonical design. Use them "
                       "only for that character, write her as an adult, and adjust loras.character to weaken the LoRA.",
         "route_table": [{"id": entry["id"], "family": entry["family"], "ready": True,
@@ -2208,7 +2209,7 @@ def _openapi_document() -> dict[str, Any]:
                     "type": "object",
                     "properties": {
                         "domain": {"type": "string", "maxLength": 256},
-                        "family": {"type": "string", "maxLength": 256, "description": "Exact workflow family from the catalog, e.g. sdxl-ipadapter or anima-ipadapter."},
+                        "family": {"type": "string", "maxLength": 256, "description": "Exact workflow family from the catalog, e.g. sdxl-illustrious or anima-ipadapter."},
                         "style": {"type": "string", "maxLength": 256},
                         "input_mode": {"type": "string", "enum": INPUT_MODES},
                         "content_mode": {"$ref": "#/components/schemas/Deprecated"},

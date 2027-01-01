@@ -24,8 +24,6 @@ param(
     [string]$Pose,
     [double]$PoseStrength,
     [double]$IPAdapterWeight,
-    [double]$LoraConceptStrength,
-    [double]$LoraRapiStrength,
     [string]$ClientId = 'project-workflow-api-local',
     [switch]$DryRun
 )
@@ -87,10 +85,6 @@ foreach ($name in $parameterNames) {
     }
 }
 
-$loras = [ordered]@{}
-if ($PSBoundParameters.ContainsKey('LoraConceptStrength')) { $loras['concept'] = $LoraConceptStrength }
-if ($PSBoundParameters.ContainsKey('LoraRapiStrength')) { $loras['rapi'] = $LoraRapiStrength }
-if ($loras.Count -gt 0) { $parameters['loras'] = $loras }
 if ($parameters.Count -gt 0) { $bodyObject['parameters'] = $parameters }
 if ($DryRun) { $bodyObject['dry_run'] = $true }
 
